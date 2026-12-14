@@ -5,7 +5,8 @@ THE DESIGNERS, IN ORDER (Corvo addition)
 
 Prints the handles of the "Designer" entries in Shopify (Content > Metaobjects), separated by commas, in the order of
 the lists: first the designers with a number in "Order in the lists", lowest first, then the others in alphabetical
-order. A designer ticked "Preview only" is left out on the published theme. With the Designers area switched off in
+order. A designer ticked "Preview only" is left out on the published theme, and in a preview follows the real
+designers, so that a preview shows them in the order of the published site. With the Designers area switched off in
 the theme settings ("Corvo: areas of the site"), nothing is printed.
 
 Every list of designers reads its order here: the Designers page, the header panel, the site search and the guide
@@ -44,6 +45,13 @@ Supported variables
       continue
     endif
 
+    # An example designer follows the real ones: the key of a real designer starts with 0, that of an example with 1
+    assign designer_group = '0'
+
+    if designer.example.value
+      assign designer_group = '1'
+    endif
+
     assign designer_number = 99999
 
     if designer.position.value != blank
@@ -52,7 +60,7 @@ Supported variables
 
     assign designer_order = designer_number | prepend: '00000' | slice: -5, 5
     assign designer_name_key = designer.name.value | default: designer.system.handle | downcase
-    assign designer_items = designer_items | append: designer_order | append: ':' | append: designer_name_key | append: '§' | append: designer.system.handle | append: '¦'
+    assign designer_items = designer_items | append: designer_group | append: designer_order | append: ':' | append: designer_name_key | append: '§' | append: designer.system.handle | append: '¦'
   endfor
 
   assign designer_sorted = designer_items | split: '¦' | sort
