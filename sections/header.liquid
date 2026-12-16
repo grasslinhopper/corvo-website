@@ -73,6 +73,45 @@
   }
 
   {%- comment -%}
+  Corvo addition: a menu of seven tabs or more. Six tabs and the button hold on one line from 1150 px; with a seventh
+  (Collaborations, December 2026) the line broke in two on screens of 1000 to 1099 px and of 1150 to 1359 px. So, when
+  a seventh tab is there, the spacing steps down on the narrower screens and the button waits for 1240 px. Measured
+  with Bespoke, Collections, Collaborations, Designers, Portfolio, Resources and About (520 px of words), and tested
+  every 10 px from 1000 to 1500 px. With six tabs or fewer nothing changes.
+  {%- endcomment -%}
+  @media screen and (min-width: 1000px) and (max-width: 1099px) {
+    .header:has(.header__primary-nav-item:nth-child(7)) {
+      column-gap: 1.5rem;
+    }
+
+    html .header:has(.header__primary-nav-item:nth-child(7)) .header__primary-nav {
+      column-gap: 1rem;
+    }
+  }
+
+  @media screen and (min-width: 1150px) and (max-width: 1239px) {
+    .header:has(.header__primary-nav-item:nth-child(7)) .header__cta-item {
+      display: none;
+    }
+  }
+
+  @media screen and (min-width: 1240px) and (max-width: 1319px) {
+    .header:has(.header__primary-nav-item:nth-child(7)) {
+      column-gap: 2rem;
+    }
+
+    html .header:has(.header__primary-nav-item:nth-child(7)) .header__primary-nav {
+      column-gap: 1.25rem;
+    }
+  }
+
+  @media screen and (min-width: 1320px) and (max-width: 1399px) {
+    html .header:has(.header__primary-nav-item:nth-child(7)) .header__primary-nav {
+      column-gap: 1.75rem;
+    }
+  }
+
+  {%- comment -%}
   Corvo addition: on a page that opens with the hero films and their own buttons (the home), the header button waits
   until the films have been scrolled past, so that "Tailor your rug" is never shown twice at once. The films set
   "is-past-hero" (sections/hero-films.liquid). Without scripts the button stays in place.
