@@ -46,6 +46,7 @@
     "area_designers": false,
     "area_projects": false,
     "area_tailor": false,
+    "area_collaborations": false,
     "preview_as_live": true,
     "hidden_collections": [
       "frame-atelier",

@@ -231,17 +231,19 @@
         "image_right": "shopify://shop_images/graccioza-mood-p68.jpg"
       }
     },
-    "wf-brands": {
-      "type": "wireframe",
+    "collaborations": {
+      "type": "collaboration-list",
       "settings": {
-        "label": "Partnerships with brands",
-        "is_page_title": false,
-        "description": "Collections made with other known brands, shown after Corvo's own collections, each with the brand's name and a link to its collection.",
-        "needs": "Which brands, and whether their collections are shown apart from Corvo's own or among them.",
-        "phase": "Collections",
-        "layout": "grid",
-        "columns": 3,
-        "size": "small"
+        "separate_section_with_border": true,
+        "subheading": "With other brands",
+        "title": "Collaborations",
+        "text": "<p>Collections made with other brands, in the Corvo atelier.</p>",
+        "limit": 4,
+        "exclude_current": false,
+        "list_data": false,
+        "empty_text": "",
+        "button_text": "All collaborations",
+        "button_link": "shopify://pages/collaborations"
       }
     }
   },
@@ -259,6 +261,6 @@
     "cut-loop",
     "three-d",
     "showcase-c",
-    "wf-brands"
+    "collaborations"
   ]
 }
