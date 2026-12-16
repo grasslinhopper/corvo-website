@@ -15,7 +15,7 @@
         "logo_max_width": 155,
         "logo_mobile_max_width": 80,
         "menu": "site-menu-working",
-        "sidebar_menu": "site-menu",
+        "sidebar_menu": "site-menu-working",
         "menu_open_trigger": "hover",
         "menu_text_font": "body",
         "enable_search": true,

@@ -363,6 +363,32 @@ breadcrumb.
             "name": {{ metaobject.title.value | json }},
             "item": "{{ shop.url }}{{ metaobject.system.url }}"
           }
+      {%- elsif request.page_type == 'metaobject' and metaobject.system.type == 'designer' -%}
+        {%- comment -%}Corvo addition: a designer belongs to the Designers page{%- endcomment -%}
+        ,{
+            "@type": "ListItem",
+            "position": 2,
+            "name": {{ pages['designers'].title | default: 'Designers' | json }},
+            "item": "{{ shop.url }}{{ pages['designers'].url | default: '/pages/designers' }}"
+          }, {
+            "@type": "ListItem",
+            "position": 3,
+            "name": {{ metaobject.name.value | json }},
+            "item": "{{ shop.url }}{{ metaobject.system.url }}"
+          }
+      {%- elsif request.page_type == 'metaobject' and metaobject.system.type == 'collaboration' -%}
+        {%- comment -%}Corvo addition: a collaboration belongs to the Collaborations page{%- endcomment -%}
+        ,{
+            "@type": "ListItem",
+            "position": 2,
+            "name": {{ pages['collaborations'].title | default: 'Collaborations' | json }},
+            "item": "{{ shop.url }}{{ pages['collaborations'].url | default: '/pages/collaborations' }}"
+          }, {
+            "@type": "ListItem",
+            "position": 3,
+            "name": {{ metaobject.name.value | json }},
+            "item": "{{ shop.url }}{{ metaobject.system.url }}"
+          }
       {%- elsif request.page_type == 'page' and crumb_parent != nil -%}
         ,{
             "@type": "ListItem",
