@@ -47,6 +47,12 @@
     "area_projects": false,
     "area_tailor": false,
     "preview_as_live": true,
+    "hidden_collections": [
+      "frame-atelier",
+      "heritage-stone-edition",
+      "portuguese-tile-edition"
+    ],
+    "hidden_collections_rugs": true,
     "content_for_index": [],
     "color_schemes": {
       "scheme-1": {
