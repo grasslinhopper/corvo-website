@@ -136,7 +136,7 @@
         "image_right": "shopify://shop_images/graccioza-mood-p33.jpg"
       }
     },
-    "frame-atelier": {
+    "showcase-a": {
       "type": "collection-showcase",
       "settings": {
         "collection": "frame-atelier",
@@ -155,7 +155,7 @@
         "image_right": "shopify://shop_images/graccioza-mood-p45.jpg"
       }
     },
-    "tile": {
+    "showcase-b": {
       "type": "collection-showcase",
       "settings": {
         "collection": "portuguese-tile-edition",
@@ -212,7 +212,7 @@
         "image_right": "shopify://shop_images/graccioza-mood-p62.jpg"
       }
     },
-    "stone": {
+    "showcase-c": {
       "type": "collection-showcase",
       "settings": {
         "collection": "heritage-stone-edition",
@@ -254,11 +254,11 @@
     "watered",
     "textured",
     "signature",
-    "frame-atelier",
-    "tile",
+    "showcase-a",
+    "showcase-b",
     "cut-loop",
     "three-d",
-    "stone",
+    "showcase-c",
     "wf-brands"
   ]
 }

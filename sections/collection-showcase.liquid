@@ -29,16 +29,16 @@
   endif
 -%}
 
-<style>
-  #shopify-section-{{ section.id }} {
-    --cshow-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
-    --cshow-cols: {{ section.settings.columns }};
-    --cshow-left-pos: 50% {{ section.settings.image_left_position }}%;
-    --cshow-right-pos: 50% {{ section.settings.image_right_position }}%;
-  }
-</style>
-
 {%- if collection != blank -%}
+  <style>
+    #shopify-section-{{ section.id }} {
+      --cshow-overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+      --cshow-cols: {{ section.settings.columns }};
+      --cshow-left-pos: 50% {{ section.settings.image_left_position }}%;
+      --cshow-right-pos: 50% {{ section.settings.image_right_position }}%;
+    }
+  </style>
+
   <div class="cshow cshow--{{ section.settings.hero_height }}">
     {%- if section.settings.page_heading != blank -%}
       <h1 class="sr-only">{{ section.settings.page_heading | escape }}</h1>
