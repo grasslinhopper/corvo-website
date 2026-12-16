@@ -5,8 +5,9 @@ CORVO AREA (Corvo addition)
 
 Says whether an address belongs to an area of the site that is switched off.
 
-Three areas can be switched off in the theme settings ("Corvo: areas of the site"): Designers, Portfolio (with the
-page of each project) and Tailor your rug (with the TAILOR-MADE rug). While an area is off, nothing on the site leads
+Four areas can be switched off in the theme settings ("Corvo: areas of the site"): Designers, Collaborations (each
+with the pages of its entries), Portfolio (with the page of each project) and Tailor your rug (with the TAILOR-MADE
+rug). While an area is off, nothing on the site leads
 to it: its links leave the menus, its buttons give way to the contact button of the settings, its sections are not
 drawn, and its own pages say that they are not available (layout/theme.liquid).
 
@@ -14,7 +15,8 @@ The same goes for a collection hidden on this theme ("Collections hidden on this
 for the rugs hidden with it: nothing leads to them, and their pages say that they are not available. Which they are
 is decided by snippets/corvo-hidden.liquid.
 
-Prints the name of the area ("designers", "projects" or "tailor") when the address belongs to an area that is off,
+Prints the name of the area ("designers", "collaborations", "projects" or "tailor") when the address belongs to an
+area that is off,
 "collection" when it is the address of a hidden collection or of a hidden rug, and nothing otherwise.
 
 ********************************************
@@ -38,6 +40,12 @@ Supported variables
     if settings.area_designers == false
       if area_url contains '/pages/designers'
         assign area_off = 'designers'
+      endif
+    endif
+
+    if settings.area_collaborations == false
+      if area_url contains '/pages/collaborations'
+        assign area_off = 'collaborations'
       endif
     endif
 

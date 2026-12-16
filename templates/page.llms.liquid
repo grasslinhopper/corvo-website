@@ -59,6 +59,8 @@
 {% endif -%}
 {%- if settings.area_designers %}- [Designers]({{ shop.url }}/pages/designers): the designers Corvo makes rugs with, each with a page and the rugs made together.
 {% endif -%}
+{%- if settings.area_collaborations %}- [Collaborations]({{ shop.url }}/pages/collaborations): the brands Corvo makes rugs with, each with a page, its collections and its rugs.
+{% endif -%}
 - [Samples]({{ shop.url }}/pages/samples): order a sample of any rug.
 - [Care and questions]({{ shop.url }}/pages/care-faq): care, delivery and the questions asked most often.
 - [Story]({{ shop.url }}/pages/about-us): where Corvo comes from: its founder, the two families behind it and its dates.
@@ -269,6 +271,71 @@ Designers Corvo makes rugs with, each with a page of their own:
 
 {% for llms_designer_line in llms_designer_lines -%}
 {{ llms_designer_line }}
+{% endfor -%}
+{%- endif %}
+{%- comment -%}The collaborations with other brands, in the order of the Collaborations page. An example ("Preview only") is never listed here.{%- endcomment -%}
+{%- capture llms_collaboration_list -%}{%- render 'collaboration-handles' -%}{%- endcapture -%}
+{%- assign llms_collaboration_handles = llms_collaboration_list | strip | split: ',' -%}
+{%- assign llms_collaboration_lines = '' -%}
+{%- for llms_collaboration_handle in llms_collaboration_handles -%}
+{%- liquid
+  assign llms_collaboration = shop.metaobjects.collaboration[llms_collaboration_handle]
+
+  if llms_collaboration == blank or llms_collaboration.example.value
+    continue
+  endif
+
+  assign llms_facts = ''
+
+  if llms_collaboration.descriptor.value != blank
+    assign llms_facts = llms_facts | append: llms_collaboration.descriptor.value | append: '|'
+  endif
+
+  if llms_collaboration.since.value != blank
+    assign llms_facts = llms_facts | append: 'working with Corvo since ' | append: llms_collaboration.since.value | append: '|'
+  endif
+
+  # The collections shown on this theme (snippets/corvo-hidden.liquid)
+  assign llms_collections = ''
+
+  for llms_collection in llms_collaboration.collections.value
+    capture llms_collection_hidden
+      render 'corvo-hidden', col: llms_collection
+    endcapture
+
+    if llms_collection.id != blank and llms_collection_hidden == blank
+      assign llms_collections = llms_collections | append: llms_collection.title | append: '¦'
+    endif
+  endfor
+
+  assign llms_collections = llms_collections | split: '¦' | join: ', '
+
+  if llms_collections != blank
+    assign llms_facts = llms_facts | append: 'collections: ' | append: llms_collections | append: '|'
+  endif
+
+  assign llms_facts = llms_facts | split: '|' | join: '; '
+  assign llms_line = '- [' | append: llms_collaboration.name.value | append: '](' | append: shop.url | append: llms_collaboration.system.url | append: ')'
+
+  if llms_facts != blank
+    assign llms_line = llms_line | append: ': ' | append: llms_facts | append: '.'
+  endif
+
+  if llms_collaboration.summary.value != blank
+    assign llms_line = llms_line | append: ' ' | append: llms_collaboration.summary.value | strip_newlines
+  endif
+
+  assign llms_collaboration_lines = llms_collaboration_lines | append: llms_line | append: '¦'
+-%}
+{%- endfor -%}
+{%- assign llms_collaboration_lines = llms_collaboration_lines | split: '¦' -%}
+{%- if llms_collaboration_lines.size > 0 %}
+## Collaborations
+
+Brands Corvo makes rugs with. The rugs of a collaboration are that brand's designs, made by Corvo and sold here too:
+
+{% for llms_collaboration_line in llms_collaboration_lines -%}
+{{ llms_collaboration_line }}
 {% endfor -%}
 {%- endif %}
 ## Journal

@@ -14,7 +14,7 @@
         "logo": "shopify://shop_images/CorvoPreto.png",
         "logo_max_width": 155,
         "logo_mobile_max_width": 80,
-        "menu": "site-menu",
+        "menu": "site-menu-working",
         "sidebar_menu": "site-menu",
         "menu_open_trigger": "hover",
         "menu_text_font": "body",
@@ -138,12 +138,23 @@
             "intro_link_text": "All designers",
             "images_source": "designers"
           }
+        },
+        "mega-collaborations": {
+          "type": "mega_menu",
+          "settings": {
+            "menu_item": "Collaborations",
+            "images_position": "right",
+            "intro_text": "Rugs made with other brands.",
+            "intro_link_text": "All collaborations",
+            "images_source": "collaborations"
+          }
         }
       },
       "block_order": [
         "mega-bespoke",
         "mega-portfolio",
         "mega-collections",
+        "mega-collaborations",
         "mega-designers",
         "mega-resources",
         "mega-about"

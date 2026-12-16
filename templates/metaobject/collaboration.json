@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collaboration",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "collaborations_label": "Collaborations",
+        "collaborations_link": "shopify://pages/collaborations",
+        "about_title": "About [name]",
+        "story_title": "The collaboration",
+        "show_description": true,
+        "rugs_limit": 12,
+        "collection_link_text": "See the collection"
+      }
+    },
+    "wf-making": {
+      "type": "wireframe",
+      "settings": {
+        "label": "The making of the collaboration",
+        "is_page_title": false,
+        "description": "Pictures of the designs, the samples and the making of the rugs, with a sentence from the brand.",
+        "needs": "Pictures and a quotation from each brand.",
+        "phase": "Collaborations",
+        "layout": "split",
+        "columns": 3,
+        "size": "medium"
+      }
+    },
+    "more": {
+      "type": "collaboration-list",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "separate_section_with_border": false,
+        "subheading": "Collaborations",
+        "title": "More collaborations",
+        "text": "",
+        "limit": 4,
+        "exclude_current": true,
+        "list_data": false,
+        "empty_text": "",
+        "button_text": "All collaborations",
+        "button_link": "shopify://pages/collaborations"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "wf-making",
+    "more"
+  ]
+}

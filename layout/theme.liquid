@@ -9,8 +9,8 @@
     <script>document.documentElement.classList.add('corvo-js');</script>
 
     {%- comment -%}
-    Corvo addition: three areas of the site can be switched off in the theme settings ("Corvo: areas of the site"):
-    Designers, the Portfolio and Tailor your rug. A page of an area that is off is answered like a page that does not
+    Corvo addition: four areas of the site can be switched off in the theme settings ("Corvo: areas of the site"):
+    Designers, Collaborations, the Portfolio and Tailor your rug. A page of an area that is off is answered like a page that does not
     exist: it shows the "page not found" message instead of its content, and asks search engines not to list it. The
     address is checked by snippets/corvo-area.liquid, which the menus and the buttons use too.
     {%- endcomment -%}
@@ -54,7 +54,7 @@
 
       if request.page_type == 'page'
         assign seo_handle = page.handle | replace: '-', '_'
-        assign seo_handles = 'raw_materials|colours|bespoke_service|tailor_your_rug|care_faq|craftmanship|gallery|portfolio|resources|sales_tools|catalogue|about_us|sorema_group|designers' | split: '|'
+        assign seo_handles = 'raw_materials|colours|bespoke_service|tailor_your_rug|care_faq|craftmanship|gallery|portfolio|resources|sales_tools|catalogue|about_us|sorema_group|designers|collaborations' | split: '|'
 
         if seo_handles contains seo_handle
           assign seo_key = 'general.corvo.seo.' | append: seo_handle
@@ -73,6 +73,8 @@
         assign seo_title = 'portfolio.seo_title' | t: title: metaobject.title.value
       elsif request.page_type == 'metaobject' and metaobject.system.type == 'designer'
         assign seo_title = 'designers.seo_title' | t: name: metaobject.name.value
+      elsif request.page_type == 'metaobject' and metaobject.system.type == 'collaboration'
+        assign seo_title = 'collaborations.seo_title' | t: name: metaobject.name.value
       elsif request.page_type == 'search' and search.performed and hidden_collections_any != ''
         # With collections hidden on this theme, the title does not carry Shopify's count of the results, which
         # counts the rugs hidden with them
@@ -137,6 +139,8 @@
           assign seo_description = 'portfolio.seo_description' | t | prepend: ': ' | prepend: seo_description
         elsif request.page_type == 'metaobject' and metaobject.system.type == 'designer'
           assign seo_description = 'designers.seo_description' | t: name: metaobject.name.value
+        elsif request.page_type == 'metaobject' and metaobject.system.type == 'collaboration'
+          assign seo_description = 'collaborations.seo_description' | t: name: metaobject.name.value
         endif
       endif
 

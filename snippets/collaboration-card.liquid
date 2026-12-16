@@ -1,0 +1,83 @@
+{%- comment -%}
+----------------------------------------------------------------------------------------------------------------------
+COLLABORATION CARD (Corvo addition)
+----------------------------------------------------------------------------------------------------------------------
+
+A collaboration as a card in a list: its main picture, the name of the brand, what the brand is, and the number of
+rugs made together. A collaboration without a picture of its own is shown by the picture of its first collection,
+or of the first rug of that collection. The whole card leads to the page of the collaboration. An example ("Preview
+only") says so.
+
+A collection hidden on this theme is not counted, and its picture is not used (snippets/corvo-hidden.liquid).
+
+The card is drawn with the styles of the designer card (sections/designer-list.liquid): Shopify serves the styles of
+every section on every page.
+
+********************************************
+Supported variables
+********************************************
+
+* collaboration: the "Collaboration" entry (required)
+* heading_tag: the tag of the name, "h2" by default; "p" where the name is not a heading
+* sizes: the "sizes" of the picture (optional)
+{%- endcomment -%}
+
+{%- liquid
+  assign card_tag = heading_tag | default: 'h2'
+  assign card_sizes = sizes | default: '(max-width: 699px) 50vw, (max-width: 999px) 33vw, 25vw'
+  assign card_name = collaboration.name.value
+  assign card_image = collaboration.picture.value
+  assign card_alt = card_image.alt | default: card_name
+  assign card_rugs = 0
+
+  for card_collection in collaboration.collections.value
+    if card_collection.id == blank
+      continue
+    endif
+
+    capture card_collection_hidden
+      render 'corvo-hidden', col: card_collection
+    endcapture
+
+    if card_collection_hidden != blank
+      continue
+    endif
+
+    assign card_rugs = card_rugs | plus: card_collection.products_count
+
+    if card_image == blank
+      assign card_image = card_collection.featured_image | default: card_collection.products.first.featured_media.preview_image
+      assign card_alt = 'collaborations.collection_with' | t: collection: card_collection.title, name: card_name
+    endif
+  endfor
+-%}
+
+<a href="{{ collaboration.system.url }}" class="designer-card group">
+  <span class="designer-card__media">
+    {%- if card_image != blank -%}
+      {{- card_image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: card_sizes, widths: '300,450,600,750,900', alt: card_alt, class: 'zoom-image group-hover:zoom' -}}
+    {%- endif -%}
+  </span>
+
+  <span class="designer-card__text">
+    {%- if collaboration.example.value -%}
+      <span class="designer-card__flag">{{ 'collaborations.example' | t }}</span>
+    {%- endif -%}
+
+    <{{ card_tag }} class="designer-card__name h6">{{ card_name | escape }}</{{ card_tag }}>
+
+    {%- if collaboration.descriptor.value != blank -%}
+      <span class="designer-card__meta">{{ collaboration.descriptor.value | escape }}</span>
+    {%- endif -%}
+
+    {%- if card_rugs > 0 -%}
+      <span class="designer-card__count">
+        {%- if card_rugs == 1 -%}
+          {{- 'collaborations.rugs_one' | t -}}
+        {%- else -%}
+          {{- 'collaborations.rugs_other' | t: count: card_rugs -}}
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+  </span>
+</a>

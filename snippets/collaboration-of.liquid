@@ -1,0 +1,48 @@
+{%- comment -%}
+----------------------------------------------------------------------------------------------------------------------
+THE COLLABORATION OF A COLLECTION (Corvo addition)
+----------------------------------------------------------------------------------------------------------------------
+
+Says which collaboration a collection belongs to: the "Collaboration" entry in Shopify (Content > Metaobjects) that
+lists the collection in its "Collections" field. The page of a rug uses it to name the brand the rug was made with.
+
+Prints the handle of the collaboration, and nothing when the collection belongs to none, or when the collaboration
+is not shown on this theme: the Collaborations area is switched off, or the entry is an example on the published
+theme (see snippets/collaboration-handles.liquid). A caller reads the entry back with
+shop.metaobjects.collaboration[handle].
+
+********************************************
+Supported variables
+********************************************
+
+* col: the collection (required)
+{%- endcomment -%}
+
+{%- liquid
+  assign of_handle = ''
+
+  if col != blank
+    capture of_list
+      render 'collaboration-handles'
+    endcapture
+
+    assign of_handles = of_list | strip | split: ','
+
+    for of_candidate_handle in of_handles
+      assign of_candidate = shop.metaobjects.collaboration[of_candidate_handle]
+
+      for of_collection in of_candidate.collections.value
+        if of_collection.handle == col.handle
+          assign of_handle = of_candidate_handle
+          break
+        endif
+      endfor
+
+      if of_handle != ''
+        break
+      endif
+    endfor
+  endif
+
+  echo of_handle
+-%}

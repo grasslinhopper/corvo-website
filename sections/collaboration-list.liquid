@@ -1,0 +1,219 @@
+{%- comment -%}
+  Collaborations (Corvo addition)
+
+  The brands Corvo makes rugs with: a card for each collaboration (snippets/collaboration-card.liquid).
+
+  The collaborations are the "Collaboration" entries in Shopify (Content > Metaobjects), in the order of "Order in
+  the lists" (see snippets/collaboration-handles.liquid). Each active entry has its own page
+  (templates/metaobject/collaboration.json) and appears here, in the header panel of Collaborations and in the site
+  search, with nothing else to set. An entry ticked "Preview only" is shown in theme previews and never on the
+  published theme.
+
+  The whole list is plain HTML. On the page of a collaboration, the section can leave that collaboration out: "More
+  collaborations". The cards are drawn with the styles of the designers' list (sections/designer-list.liquid).
+{%- endcomment -%}
+
+{%- liquid
+  assign color_scheme_hash = section.settings.color_scheme.settings.background_gradient | default: section.settings.color_scheme.settings.background | md5
+  assign exclude = ''
+
+  if section.settings.exclude_current and request.page_type == 'metaobject' and metaobject.system.type == 'collaboration'
+    assign exclude = metaobject.system.handle
+  endif
+
+  capture collaboration_list
+    render 'collaboration-handles', exclude: exclude
+  endcapture
+
+  assign collaboration_handles = collaboration_list | strip | split: ','
+  assign collaboration_limit = section.settings.limit | default: 0
+
+  if collaboration_limit == 0
+    assign collaboration_limit = collaboration_handles.size
+  endif
+
+  assign shown_total = collaboration_handles.size | at_most: collaboration_limit
+  assign has_header = false
+
+  if section.settings.subheading != blank or section.settings.title != blank or section.settings.text != blank
+    assign has_header = true
+  endif
+
+  assign card_heading = 'h2'
+
+  if section.settings.title != blank
+    assign card_heading = 'h3'
+  endif
+-%}
+
+{%- if shown_total > 0 or section.settings.empty_text != blank -%}
+  <div class="section-spacing color-scheme color-scheme--{{ section.settings.color_scheme.id }} color-scheme--bg-{{ color_scheme_hash }} {% if section.settings.separate_section_with_border %}bordered-section{% endif %}">
+    <div class="container">
+      <div class="section-stack">
+        {%- if has_header -%}
+          <div class="section-header justify-self-center text-center">
+            <div class="prose">
+              {%- if section.settings.subheading != blank -%}
+                <p class="h6 text-subdued">{{ section.settings.subheading | escape }}</p>
+              {%- endif -%}
+
+              {%- if section.settings.title != blank -%}
+                <h2 class="h2">{{ section.settings.title | escape }}</h2>
+              {%- endif -%}
+
+              {%- if section.settings.text != blank -%}
+                {%- render 'corvo-fill', text: section.settings.text -%}
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if shown_total == 0 -%}
+          <p class="designers__empty text-subdued">{{ section.settings.empty_text | escape }}</p>
+        {%- else -%}
+          <ul class="designers__grid" role="list">
+            {%- for collaboration_handle in collaboration_handles limit: collaboration_limit -%}
+              {%- assign collaboration = shop.metaobjects.collaboration[collaboration_handle] -%}
+
+              {%- if collaboration == blank -%}
+                {%- continue -%}
+              {%- endif -%}
+
+              <li class="designers__item">
+                {%- render 'collaboration-card', collaboration: collaboration, heading_tag: card_heading -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if section.settings.button_text != blank and section.settings.button_link != blank -%}
+          <p class="designers__footer">
+            <a href="{{ section.settings.button_link }}" class="cshow__link">{{ section.settings.button_text | escape }}</a>
+          </p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%}
+  The collaborations as structured data, on the page that lists them all: a list of their pages, in the order shown.
+  An example ("Preview only") is left out.
+  {%- endcomment -%}
+  {%- if section.settings.list_data and shown_total > 0 -%}
+    {%- capture collaboration_items_json -%}
+      {%- assign item_position = 0 -%}
+
+      {%- for collaboration_handle in collaboration_handles limit: collaboration_limit -%}
+        {%- assign collaboration = shop.metaobjects.collaboration[collaboration_handle] -%}
+
+        {%- if collaboration == blank or collaboration.example.value -%}
+          {%- continue -%}
+        {%- endif -%}
+
+        {%- assign item_position = item_position | plus: 1 -%}
+        {%- if item_position > 1 -%},{%- endif -%}
+        { "@type": "ListItem", "position": {{ item_position }}, "name": {{ collaboration.name.value | json }}, "url": {{ shop.url | append: collaboration.system.url | json }} }
+      {%- endfor -%}
+    {%- endcapture -%}
+
+    {%- if collaboration_items_json != blank -%}
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": {{ page.title | default: section.settings.title | default: 'Collaborations' | json }},
+          "url": {{ shop.url | append: request.path | json }},
+          "mainEntity": { "@type": "ItemList", "itemListElement": [{{ collaboration_items_json }}] }
+        }
+      </script>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collaborations",
+  "class": "shopify-section--collaboration-list",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The collaborations are the \"Collaboration\" entries in Shopify (Content > Metaobjects). Add a collaboration there and it appears here, in the header and in the search."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:global.colors.scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "separate_section_with_border",
+      "label": "t:global.section.separate_section_with_border",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Line above the title"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Collaborations shown",
+      "info": "0 shows them all.",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "exclude_current",
+      "label": "On a collaboration's page, leave that collaboration out",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "list_data",
+      "label": "This is the page of all collaborations",
+      "info": "On: the list is also described to search engines and AI assistants as the list of collaborations.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Text when there is no collaboration yet",
+      "info": "Left empty, the section is not drawn while it has nothing to show."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collaborations"
+    }
+  ]
+}
+{% endschema %}

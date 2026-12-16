@@ -4,6 +4,11 @@
     {%- render 'designer-search', terms: search.terms, style: 'page', limit: 8 -%}
   {%- endcapture -%}
 
+  {%- comment -%}Corvo addition: the collaborations whose brand or collections hold the words searched (snippets/collaboration-search.liquid){%- endcomment -%}
+  {%- capture collaboration_results -%}
+    {%- render 'collaboration-search', terms: search.terms, style: 'page', limit: 8 -%}
+  {%- endcapture -%}
+
   {%- liquid
     assign active_values_count = 0
 
@@ -91,6 +96,13 @@
               <div class="search-designers">
                 <h2 class="h5">{{ 'designers.search_title' | t }}</h2>
                 <ul class="designers__grid" role="list">{{ designer_results }}</ul>
+              </div>
+            {%- endif -%}
+
+            {%- if collaboration_results != blank -%}
+              <div class="search-designers">
+                <h2 class="h5">{{ 'collaborations.search_title' | t }}</h2>
+                <ul class="designers__grid" role="list">{{ collaboration_results }}</ul>
               </div>
             {%- endif -%}
 
@@ -257,22 +269,38 @@
         </div>
       </div>
     {%- endpaginate -%}
-  {%- elsif designer_results != blank -%}
-    {%- comment -%}Corvo addition: no rug, page or article matches, but designers do{%- endcomment -%}
+  {%- elsif designer_results != blank or collaboration_results != blank -%}
+    {%- comment -%}Corvo addition: no rug, page or article matches, but designers or collaborations do{%- endcomment -%}
     <div class="section-spacing section-spacing--tight color-scheme color-scheme--{{ section.settings.color_scheme.id }}">
       <div class="container">
         <div class="section-stack">
           <div class="section-header justify-self-center text-center">
             <div class="v-stack gap-4">
               <h1 class="h2">{{ 'search.general.title' | t }}</h1>
-              <p>{{ 'designers.search_only' | t: terms: search.terms }}</p>
+
+              {%- if designer_results != blank and collaboration_results != blank -%}
+                <p>{{ 'collaborations.search_only_both' | t: terms: search.terms }}</p>
+              {%- elsif designer_results != blank -%}
+                <p>{{ 'designers.search_only' | t: terms: search.terms }}</p>
+              {%- else -%}
+                <p>{{ 'collaborations.search_only' | t: terms: search.terms }}</p>
+              {%- endif -%}
             </div>
           </div>
 
-          <div class="search-designers">
-            <h2 class="h5">{{ 'designers.search_title' | t }}</h2>
-            <ul class="designers__grid" role="list">{{ designer_results }}</ul>
-          </div>
+          {%- if designer_results != blank -%}
+            <div class="search-designers">
+              <h2 class="h5">{{ 'designers.search_title' | t }}</h2>
+              <ul class="designers__grid" role="list">{{ designer_results }}</ul>
+            </div>
+          {%- endif -%}
+
+          {%- if collaboration_results != blank -%}
+            <div class="search-designers">
+              <h2 class="h5">{{ 'collaborations.search_title' | t }}</h2>
+              <ul class="designers__grid" role="list">{{ collaboration_results }}</ul>
+            </div>
+          {%- endif -%}
         </div>
       </div>
     </div>

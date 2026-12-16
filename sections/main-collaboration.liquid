@@ -1,0 +1,401 @@
+{%- comment -%}
+  Collaboration page (Corvo addition)
+
+  The page of one collaboration with another brand: the name of the brand, what it is, a short introduction and the
+  main picture, then the brand's story, the story of the collaboration, its collections with their rugs, and more
+  pictures. The rugs of a collaboration are that brand's designs, made by Corvo.
+
+  The collaboration is a "Collaboration" entry in Shopify (Content > Metaobjects). Every active entry has a page of its
+  own at /pages/collaborations/ followed by its handle, drawn by this section
+  (templates/metaobject/collaboration.json). Nothing is typed here: change the entry and the page follows. The rugs are
+  those of the collections chosen in the entry's "Collections" field, in that order: a rug joins a collaboration by
+  joining one of its collections.
+
+  An entry ticked "Preview only" is shown in theme previews and never on the published theme: it says so at the top
+  of its page, and its page is kept out of search engines (layout/theme.liquid). A collection hidden on this theme is
+  left out (snippets/corvo-hidden.liquid).
+
+  The rugs are shown with the same card as every list of rugs (snippets/product-card.liquid), in the grid of the
+  collection showcase (sections/collection-showcase.liquid): Shopify serves the styles of every section on every page.
+{%- endcomment -%}
+
+{%- liquid
+  assign collaboration = metaobject
+  assign is_available = true
+  assign collaborations_url = section.settings.collaborations_link | default: '/pages/collaborations'
+
+  assign is_published_theme = false
+
+  if theme.role == 'main' or settings.preview_as_live
+    assign is_published_theme = true
+  endif
+
+  if collaboration == blank or collaboration.system.type != 'collaboration'
+    assign is_available = false
+  elsif collaboration.example.value and is_published_theme
+    assign is_available = false
+  elsif settings.area_collaborations == false
+    assign is_available = false
+  endif
+-%}
+
+{%- if is_available -%}
+  {%- liquid
+    assign color_scheme_hash = section.settings.color_scheme.settings.background_gradient | default: section.settings.color_scheme.settings.background | md5
+    assign brand_name = collaboration.name.value
+    assign picture = collaboration.picture.value
+    assign logo = collaboration.logo.value
+    assign gallery_images = collaboration.gallery.value
+    assign about_title = section.settings.about_title | replace: '[name]', brand_name
+
+    # The collections shown on this theme, written "|handle|handle|", and the rugs they hold together
+    assign shown_collections = '|'
+    assign collections_count = 0
+    assign rugs_count = 0
+
+    for brand_collection in collaboration.collections.value
+      if brand_collection.id == blank
+        continue
+      endif
+
+      capture brand_collection_hidden
+        render 'corvo-hidden', col: brand_collection
+      endcapture
+
+      if brand_collection_hidden != blank
+        continue
+      endif
+
+      assign shown_collections = shown_collections | append: brand_collection.handle | append: '|'
+      assign collections_count = collections_count | plus: 1
+      assign rugs_count = rugs_count | plus: brand_collection.products_count
+
+      if picture == blank
+        assign picture = brand_collection.featured_image | default: brand_collection.products.first.featured_media.preview_image
+      endif
+    endfor
+
+    assign picture_alt = picture.alt | default: brand_name
+  -%}
+
+  <div class="section-spacing color-scheme color-scheme--{{ section.settings.color_scheme.id }} color-scheme--bg-{{ color_scheme_hash }}">
+    <div class="container">
+      <article class="designer collaboration">
+        <div class="designer__opening">
+          <div class="designer__text">
+            {%- if section.settings.collaborations_label != blank -%}
+              <p class="h6 text-subdued"><a href="{{ collaborations_url }}" class="designer__back">{{ section.settings.collaborations_label | escape }}</a></p>
+            {%- endif -%}
+
+            {%- if collaboration.example.value -%}
+              <p class="designer__flag">{{ 'collaborations.example_page' | t }}</p>
+            {%- endif -%}
+
+            {%- if logo != blank -%}
+              <p class="collaboration__logo">
+                {{- logo | image_url: width: 480 | image_tag: sizes: '160px', widths: '160,320,480', alt: '' -}}
+              </p>
+            {%- endif -%}
+
+            <h1 class="h1">{{ brand_name | escape }}</h1>
+
+            {%- if collaboration.descriptor.value != blank -%}
+              <p class="designer__meta">{{ collaboration.descriptor.value | escape }}</p>
+            {%- endif -%}
+
+            {%- if collaboration.summary.value != blank -%}
+              <p class="designer__summary">{{ collaboration.summary.value | escape | newline_to_br }}</p>
+            {%- endif -%}
+
+            {%- if collaboration.since.value != blank or collections_count > 0 or collaboration.website.value != blank -%}
+              <dl class="designer__facts">
+                {%- if collaboration.since.value != blank -%}
+                  <div>
+                    <dt class="text-sm text-subdued">{{ 'collaborations.since' | t }}</dt>
+                    <dd>{{ collaboration.since.value }}</dd>
+                  </div>
+                {%- endif -%}
+
+                {%- if collections_count > 0 -%}
+                  <div>
+                    <dt class="text-sm text-subdued">{{ 'collaborations.collections' | t }}</dt>
+                    <dd>
+                      {%- assign is_first_collection = true -%}
+
+                      {%- for brand_collection in collaboration.collections.value -%}
+                        {%- assign collection_needle = '|' | append: brand_collection.handle | append: '|' -%}
+
+                        {%- unless shown_collections contains collection_needle -%}
+                          {%- continue -%}
+                        {%- endunless -%}
+
+                        {%- unless is_first_collection -%}, {% endunless -%}
+                        <a href="#collection-{{ brand_collection.handle }}" class="link">{{ brand_collection.title | escape }}</a>
+                        {%- assign is_first_collection = false -%}
+                      {%- endfor -%}
+                    </dd>
+                  </div>
+                {%- endif -%}
+
+                {%- if collaboration.website.value != blank -%}
+                  <div>
+                    <dt class="text-sm text-subdued">{{ 'collaborations.website' | t }}</dt>
+                    <dd><a href="{{ collaboration.website.value }}" class="link" target="_blank" rel="noopener">{{ collaboration.website.value | remove: 'https://' | remove: 'http://' | remove: 'www.' | split: '/' | first }}</a></dd>
+                  </div>
+                {%- endif -%}
+              </dl>
+            {%- endif -%}
+          </div>
+
+          <div class="designer__media">
+            {%- if picture != blank -%}
+              {{- picture | image_url: width: 1400 | image_tag: sizes: '(max-width: 999px) 100vw, 40vw', widths: '400,600,800,1000,1200,1400', alt: picture_alt, fetchpriority: 'high' -}}
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- if collaboration.about.value != blank or collaboration.story.value != blank -%}
+          <div class="designer__story">
+            {%- if collaboration.about.value != blank -%}
+              <section class="prose">
+                <h2 class="h3">{{ about_title | escape }}</h2>
+                {{- collaboration.about | metafield_tag -}}
+              </section>
+            {%- endif -%}
+
+            {%- if collaboration.story.value != blank -%}
+              <section class="prose">
+                <h2 class="h3">{{ section.settings.story_title | escape }}</h2>
+                {{- collaboration.story | metafield_tag -}}
+              </section>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%}Each collection of the collaboration: its name, its description, its rugs and a way into its page{%- endcomment -%}
+        {%- for brand_collection in collaboration.collections.value -%}
+          {%- assign collection_needle = '|' | append: brand_collection.handle | append: '|' -%}
+
+          {%- unless shown_collections contains collection_needle -%}
+            {%- continue -%}
+          {%- endunless -%}
+
+          {%- assign collection_rugs = brand_collection.products_count | at_most: section.settings.rugs_limit -%}
+
+          <section class="designer__rugs collaboration__collection" id="collection-{{ brand_collection.handle }}" aria-labelledby="collection-title-{{ brand_collection.handle }}">
+            <div class="collaboration__collection-header">
+              <h2 class="h3" id="collection-title-{{ brand_collection.handle }}">{{ brand_collection.title | escape }}</h2>
+
+              {%- if section.settings.show_description and brand_collection.description != blank -%}
+                <p class="collaboration__description">{{ brand_collection.description | strip_html | strip }}</p>
+              {%- endif -%}
+            </div>
+
+            {%- if collection_rugs > 0 -%}
+              <ul class="cshow__grid" role="list" style="--cshow-cols: {{ collection_rugs | at_most: 4 }};">
+                {%- for rug in brand_collection.products limit: section.settings.rugs_limit -%}
+                  <li class="cshow__item">
+                    {%- render 'product-card', product: rug, position: forloop.index, show_badges: false -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            {%- if section.settings.collection_link_text != blank -%}
+              <p class="designers__footer">
+                <a href="{{ brand_collection.url }}" class="cshow__link">{{ section.settings.collection_link_text | escape }}</a>
+              </p>
+            {%- endif -%}
+          </section>
+        {%- endfor -%}
+
+        {%- if collections_count == 0 and is_published_theme == false -%}
+          <p class="designer__note">{{ 'collaborations.no_collections_preview' | t }}</p>
+        {%- endif -%}
+
+        {%- if gallery_images.size > 0 -%}
+          <ul class="designer__gallery unstyled-list" role="list">
+            {%- for gallery_image in gallery_images -%}
+              <li>
+                {%- assign gallery_alt = gallery_image.alt | default: brand_name -%}
+                {{- gallery_image | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(max-width: 699px) 100vw, 50vw', widths: '400,600,800,1000,1400', alt: gallery_alt -}}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </article>
+    </div>
+  </div>
+
+  {%- comment -%}
+  The collaboration as structured data: the brand, where its own site is, and the collections and rugs made with it.
+  An example is left out.
+  {%- endcomment -%}
+  {%- unless collaboration.example.value -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "url": {{ shop.url | append: collaboration.system.url | json }},
+        "name": {{ 'collaborations.seo_title' | t: name: brand_name | json }},
+        {%- if collaboration.summary.value != blank -%}"description": {{ collaboration.summary.value | strip_newlines | json }},{%- endif -%}
+        "isPartOf": { "@type": "CollectionPage", "name": {{ section.settings.collaborations_label | default: 'Collaborations' | json }}, "url": {{ shop.url | append: collaborations_url | json }} },
+        "about": {
+          "@type": "Brand",
+          "name": {{ brand_name | json }}
+          {%- if collaboration.descriptor.value != blank -%},"description": {{ collaboration.descriptor.value | json }}{%- endif -%}
+          {%- if logo != blank -%},"logo": {{ logo | image_url: width: 600 | prepend: 'https:' | json }}{%- endif -%}
+          {%- if collaboration.website.value != blank -%},"url": {{ collaboration.website.value | json }}{%- endif -%}
+        }
+        {%- if picture != blank -%},"image": {{ picture | image_url: width: 1200 | prepend: 'https:' | json }}{%- endif -%}
+        {%- if collections_count > 0 -%}
+          ,"hasPart": [
+            {%- assign is_first_collection = true -%}
+            {%- for brand_collection in collaboration.collections.value -%}
+              {%- assign collection_needle = '|' | append: brand_collection.handle | append: '|' -%}
+
+              {%- unless shown_collections contains collection_needle -%}
+                {%- continue -%}
+              {%- endunless -%}
+
+              {%- unless is_first_collection -%},{%- endunless -%}
+              {%- assign is_first_collection = false -%}
+              {
+                "@type": "ItemList",
+                "name": {{ brand_collection.title | json }},
+                "url": {{ shop.url | append: brand_collection.url | json }},
+                "numberOfItems": {{ brand_collection.products_count }},
+                "itemListElement": [
+                  {%- for rug in brand_collection.products limit: section.settings.rugs_limit -%}
+                    { "@type": "ListItem", "position": {{ forloop.index }}, "name": {{ rug.title | json }}, "url": {{ shop.url | append: rug.url | json }} }{%- unless forloop.last -%},{%- endunless -%}
+                  {%- endfor -%}
+                ]
+              }
+            {%- endfor -%}
+          ]
+        {%- endif -%}
+      }
+    </script>
+  {%- endunless -%}
+{%- else -%}
+  <div class="section-spacing">
+    <div class="container container--xs">
+      <div class="empty-state">
+        <div class="prose">
+          <h1 class="h2">{{ 'collaborations.unavailable' | t }}</h1>
+
+          {%- if section.settings.collaborations_label != blank -%}
+            <p><a href="{{ collaborations_url }}" class="link">{{ section.settings.collaborations_label | escape }}</a></p>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* The page of a collaboration uses the styles of the designer page (sections/main-designer.liquid), and adds these */
+  .collaboration__logo {
+    max-width: 10rem;
+  }
+
+  .collaboration__logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .collaboration__collection-header {
+    justify-items: center;
+    text-align: center;
+    gap: 1rem;
+    display: grid;
+  }
+
+  .collaboration__collection-header > * {
+    margin: 0;
+  }
+
+  .collaboration__description {
+    color: rgb(var(--text-color) / .75);
+    max-width: 40rem;
+  }
+
+  /* A collection reached from the list of facts stops below the header, which stays on screen */
+  .collaboration__collection {
+    scroll-margin-block-start: calc(var(--header-height, 5rem) + 1.5rem);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collaboration page",
+  "class": "shopify-section--main-collaboration",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The page of a collaboration with another brand. Everything on it comes from the \"Collaboration\" entry in Shopify (Content > Metaobjects): the name, the pictures, the stories and the collections with their rugs."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:global.colors.scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "collaborations_label",
+      "label": "Link back to all collaborations",
+      "default": "Collaborations"
+    },
+    {
+      "type": "url",
+      "id": "collaborations_link",
+      "label": "Page of all collaborations"
+    },
+    {
+      "type": "text",
+      "id": "about_title",
+      "label": "Title above the brand's story",
+      "info": "[name] is the name of the brand.",
+      "default": "About [name]"
+    },
+    {
+      "type": "text",
+      "id": "story_title",
+      "label": "Title above the story of the collaboration",
+      "default": "The collaboration"
+    },
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show the description of each collection",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "rugs_limit",
+      "label": "Rugs shown for each collection",
+      "info": "A collection with more rugs shows these and the link to its page.",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "text",
+      "id": "collection_link_text",
+      "label": "Link to the page of each collection",
+      "default": "See the collection"
+    }
+  ]
+}
+{% endschema %}

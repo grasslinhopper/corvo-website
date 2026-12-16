@@ -97,6 +97,15 @@ Nothing
     {%- assign results_count = results_count | plus: 1 -%}
   {%- endif -%}
 
+  {%- comment -%}Corvo addition: the collaborations whose brand or collections hold the words searched (snippets/collaboration-search.liquid){%- endcomment -%}
+  {%- capture collaboration_results -%}
+    {%- render 'collaboration-search', terms: predictive_search.terms, style: 'predictive', limit: 4 -%}
+  {%- endcapture -%}
+
+  {%- if collaboration_results != blank -%}
+    {%- assign results_count = results_count | plus: 1 -%}
+  {%- endif -%}
+
   {%- if results_count > 0 -%}
     <div class="predictive-search__results {% if shown_queries > 0 %}predictive-search__results--with-suggestions{% endif %}">
       {%- if shown_queries > 0 -%}
@@ -135,7 +144,7 @@ Nothing
         {%- if shown_products > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.products' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             {%- if shown_queries > 0 -%}
               {%- assign products_count = 4 -%}
             {%- else -%}
@@ -171,9 +180,19 @@ Nothing
         {%- if designer_results != blank -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'designers.search_tab' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             <div class="predictive-search__collections" style="--collection-list-items-per-row: 4">
               {{- designer_results -}}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if collaboration_results != blank -%}
+          <button type="button" class="h6" role="tab" slot="title">{{ 'collaborations.search_tab' | t }}</button>
+
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+            <div class="predictive-search__collections" style="--collection-list-items-per-row: 4">
+              {{- collaboration_results -}}
             </div>
           </div>
         {%- endif -%}
@@ -181,7 +200,7 @@ Nothing
         {%- if shown_collections > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.collections' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             {%- if shown_queries > 0 -%}
               {%- assign collections_count = 4 -%}
             {%- else -%}
@@ -210,7 +229,7 @@ Nothing
         {%- if predictive_search.resources.articles.size > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.posts' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             {%- if shown_queries > 0 -%}
               {%- assign articles_count = 3 -%}
             {%- else -%}
@@ -228,7 +247,7 @@ Nothing
         {%- if predictive_search.resources.pages.size > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.pages' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             <div class="predictive-search__pages v-stack justify-items-start gap-3">
               {%- render 'predictive-search-result-item' for predictive_search.resources.pages as page, type: 'page' -%}
             </div>
@@ -275,7 +294,7 @@ Nothing
         {%- if shown_products > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.products' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             {%- assign products_count = 5 -%}
             {%- assign products_drawn = 0 -%}
 
@@ -306,7 +325,7 @@ Nothing
         {%- if article_results.size > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.posts' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             {%- assign articles_count = 4 -%}
             {%- assign article_results = article_results | slice: 0, articles_count -%}
 
@@ -319,7 +338,7 @@ Nothing
         {%- if page_results.size > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.pages' | t }}</button>
 
-          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
+          <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             <div class="predictive-search__pages v-stack justify-items-start gap-3">
               {%- render 'predictive-search-result-item' for predictive_search.resources.pages as page, type: 'page' -%}
             </div>

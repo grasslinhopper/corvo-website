@@ -1122,6 +1122,13 @@
       },
       {
         "type": "checkbox",
+        "id": "area_collaborations",
+        "label": "Collaborations",
+        "info": "The Collaborations page and the page of each collaboration with another brand.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "area_projects",
         "label": "Portfolio",
         "info": "The Portfolio page and the page of each project.",

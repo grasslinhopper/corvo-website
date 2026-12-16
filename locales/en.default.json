@@ -77,6 +77,10 @@
         "title": "Designers",
         "description": "The designers Corvo makes rugs with: a page for each, with the story of the collaboration and the rugs made together, hand-tufted to order in Portugal."
       },
+      "collaborations": {
+        "title": "Collaborations: rugs made with other brands",
+        "description": "The brands Corvo makes rugs with: a page for each collaboration, with its story, its collections and its rugs, made to order in Portugal."
+      },
       "sorema_group": {
           "title": "Sorema Group: the family group behind Corvo",
           "description": "Sorema is the Portuguese family group behind Corvo: founded in 1974, in its fourth generation, with the brands Sorema, Graccioza and Corvo."
@@ -613,6 +617,25 @@
     "search_only": "No rug, page or article matches “{{ terms }}”, but these designers do.",
     "seo_title": "{{ name }}, designer",
     "seo_description": "Rugs made with {{ name }} for Corvo, hand-tufted to order in Portugal."
+  },
+  "collaborations": {
+    "example": "Example",
+    "example_page": "Example collaboration: shown in the preview only",
+    "rugs_one": "1 rug",
+    "rugs_other": "{{ count }} rugs",
+    "collection_with": "{{ collection }}, a collection made with {{ name }}",
+    "since": "Working with Corvo since",
+    "collections": "Collections",
+    "website": "Website",
+    "with": "with {{ name }}",
+    "no_collections_preview": "Preview note: no collection is linked to this collaboration yet. Add them in Shopify, under Content, Metaobjects, Collaboration, in the field \"Collections\".",
+    "unavailable": "This collaboration's page is not available.",
+    "search_tab": "Collaborations",
+    "search_title": "Collaborations",
+    "search_only": "No rug, page or article matches “{{ terms }}”, but these collaborations do.",
+    "search_only_both": "No rug, page or article matches “{{ terms }}”, but these designers and collaborations do.",
+    "seo_title": "{{ name }}: a collaboration with Corvo",
+    "seo_description": "The rugs Corvo makes with {{ name }}: the collections of the collaboration, made to order in Portugal."
   },
   "rug_list": {
     "materials": "In {{ count }} materials",

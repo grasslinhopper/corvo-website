@@ -126,6 +126,52 @@ ticked "Preview only" is never shown on the published theme.
       </div>
     </a>
   {%- endfor -%}
+{%- elsif block.settings.images_source == 'collaborations' -%}
+  {%- comment -%}
+  Corvo addition: the panel of Collaborations shows the first four collaborations, read from the "Collaboration"
+  entries in Shopify (Content > Metaobjects), in the order of the Collaborations page
+  (snippets/collaboration-handles.liquid). Each picture leads to the page of its collaboration. A collaboration without
+  a picture of its own is shown by the picture of its first collection that is shown on this theme.
+  {%- endcomment -%}
+  {%- capture panel_collaboration_list -%}{%- render 'collaboration-handles' -%}{%- endcapture -%}
+  {%- assign panel_collaboration_handles = panel_collaboration_list | strip | split: ',' -%}
+
+  {%- for panel_collaboration_handle in panel_collaboration_handles limit: 4 -%}
+    {%- liquid
+      assign panel_collaboration = shop.metaobjects.collaboration[panel_collaboration_handle]
+      assign panel_image = panel_collaboration.picture.value
+      assign panel_alt = panel_image.alt | default: panel_collaboration.name.value
+
+      if panel_image == blank
+        for panel_collection in panel_collaboration.collections.value
+          capture panel_collection_hidden
+            render 'corvo-hidden', col: panel_collection
+          endcapture
+
+          if panel_collection_hidden == blank and panel_collection.featured_image != blank
+            assign panel_image = panel_collection.featured_image
+            break
+          endif
+        endfor
+      endif
+    -%}
+
+    <a href="{{ panel_collaboration.system.url }}" class="v-stack justify-items-center gap-4 sm:gap-5 group">
+      {%- if panel_image != blank -%}
+        <div class="overflow-hidden">
+          {{- panel_image | image_url: width: 945 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 21rem, 315px', widths: '315,480,630,800,945', class: 'zoom-image group-hover:zoom', alt: panel_alt -}}
+        </div>
+      {%- endif -%}
+
+      <div class="v-stack text-center {% if context == 'menu' %}gap-2.5{% else %}gap-0.5{% endif %}">
+        <p class="h6 menu-card__name">{{ panel_collaboration.name.value | escape }}</p>
+
+        {%- if panel_collaboration.descriptor.value != blank -%}
+          <p class="smallcaps text-xs text-subdued">{{ panel_collaboration.descriptor.value | escape }}</p>
+        {%- endif -%}
+      </div>
+    </a>
+  {%- endfor -%}
 {%- else -%}
   {%- comment -%}Corvo addition: up to four pictures, where the theme has two{%- endcomment -%}
   {%- for i in (1..4) -%}

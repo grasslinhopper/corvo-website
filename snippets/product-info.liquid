@@ -248,8 +248,20 @@ Supported variables
             -%}
 
             {%- if rug_collection != blank -%}
+              {%- comment -%}
+              A collection made with another brand names that brand, with a way to the page of the collaboration
+              (snippets/collaboration-of.liquid)
+              {%- endcomment -%}
+              {%- capture rug_collaboration_handle -%}{%- render 'collaboration-of', col: rug_collection -%}{%- endcapture -%}
+              {%- assign rug_collaboration_handle = rug_collaboration_handle | strip -%}
+              {%- assign rug_collaboration = shop.metaobjects.collaboration[rug_collaboration_handle] -%}
+
               <p class="rug-eyebrow smallcaps">
                 <a href="{{ rug_collection.url }}" class="link-faded">{{ 'rug_page.collection' | t: collection: rug_collection.title }}</a>
+
+                {%- if rug_collaboration_handle != blank and rug_collaboration != blank -%}
+                  <span aria-hidden="true"> · </span><a href="{{ rug_collaboration.system.url }}" class="link-faded">{{ 'collaborations.with' | t: name: rug_collaboration.name.value }}</a>
+                {%- endif -%}
               </p>
             {%- endif -%}
 

@@ -48,7 +48,8 @@ and rules"), the craft levels, the materials and the sample product. Change the 
 
 A text can also hold parts that depend on an area of the site that can be switched off in the theme settings ("Corvo:
 areas of the site"). A part between [tailor] and [/tailor] is printed only while "Tailor your rug" is on, and a part
-between [no_tailor] and [/no_tailor] only while it is off. The same works with "designers" and "projects":
+between [no_tailor] and [/no_tailor] only while it is off. The same works with "designers", "projects" and
+"collaborations":
 
   [tailor]The price guide works it out for your idea.[/tailor][no_tailor]Write to us for a price.[/no_tailor]
 
@@ -64,7 +65,7 @@ Supported variables
 
   # The parts that depend on an area of the site: the part of the other state is taken out, then the markers
   if filled contains '[/'
-    assign area_names = 'tailor|designers|projects' | split: '|'
+    assign area_names = 'tailor|designers|projects|collaborations' | split: '|'
 
     for area_name in area_names
       assign area_setting = area_name | prepend: 'area_'

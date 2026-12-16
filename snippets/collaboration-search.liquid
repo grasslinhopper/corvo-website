@@ -1,0 +1,103 @@
+{%- comment -%}
+----------------------------------------------------------------------------------------------------------------------
+COLLABORATIONS IN THE SEARCH (Corvo addition)
+----------------------------------------------------------------------------------------------------------------------
+
+Shopify's own search finds rugs, pages and articles, not collaborations. This snippet finds them: a collaboration is
+shown when every word searched appears in the name of the brand, in what the brand is, or in the name of one of its
+collections. So a search for a brand, or for one of its collections, leads to the page of the collaboration as well.
+
+Prints the collaborations found, in the order of the lists (see snippets/collaboration-handles.liquid), and nothing
+when none is found: a caller captures the output and tests it for blank. A collection hidden on this theme is not
+searched (snippets/corvo-hidden.liquid).
+
+********************************************
+Supported variables
+********************************************
+
+* terms: the words searched (required)
+* style: "predictive" (the search panel in the header, the style of its collections) or "page" (the search page,
+  as cards in a list)
+* limit: the most collaborations shown (4 by default)
+{%- endcomment -%}
+
+{%- liquid
+  assign search_words = terms | downcase | strip | split: ' '
+  assign search_limit = limit | default: 4
+  assign search_shown = 0
+
+  capture search_list
+    render 'collaboration-handles'
+  endcapture
+
+  assign search_handles = search_list | strip | split: ','
+-%}
+
+{%- if search_words.size > 0 -%}
+  {%- for search_handle in search_handles -%}
+    {%- liquid
+      if search_shown >= search_limit
+        break
+      endif
+
+      assign search_collaboration = shop.metaobjects.collaboration[search_handle]
+
+      if search_collaboration == blank
+        continue
+      endif
+
+      assign search_text = search_collaboration.name.value | append: ' ' | append: search_collaboration.descriptor.value
+      assign search_image = search_collaboration.picture.value
+
+      for search_collection in search_collaboration.collections.value
+        if search_collection.id == blank
+          continue
+        endif
+
+        capture search_collection_hidden
+          render 'corvo-hidden', col: search_collection
+        endcapture
+
+        if search_collection_hidden != blank
+          continue
+        endif
+
+        assign search_text = search_text | append: ' ' | append: search_collection.title
+
+        if search_image == blank
+          assign search_image = search_collection.featured_image
+        endif
+      endfor
+
+      assign search_text = search_text | downcase
+      assign search_match = true
+
+      for search_word in search_words
+        unless search_text contains search_word
+          assign search_match = false
+          break
+        endunless
+      endfor
+
+      unless search_match
+        continue
+      endunless
+
+      assign search_shown = search_shown | plus: 1
+    -%}
+
+    {%- if style == 'page' -%}
+      <li class="designers__item">
+        {%- render 'collaboration-card', collaboration: search_collaboration, heading_tag: 'h3' -%}
+      </li>
+    {%- else -%}
+      <a href="{{ search_collaboration.system.url }}" class="v-stack gap-3 sm:gap-5">
+        {%- if search_image != blank -%}
+          {{- search_image | image_url: width: 500 | image_tag: loading: 'lazy', sizes: '(max-width: 699px) 160px, 500px', widths: '200,300,400,500', alt: search_collaboration.name.value, class: 'designer-search__image' -}}
+        {%- endif -%}
+
+        <span class="h6 sm:h5">{{ search_collaboration.name.value | escape }}</span>
+      </a>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
