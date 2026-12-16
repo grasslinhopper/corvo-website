@@ -54,13 +54,36 @@
     </style>
 
     {%- paginate search.results by 48 -%}
+      {%- comment -%}
+      Corvo addition: a rug hidden on this theme is not among the results, and is not counted (snippets/corvo-hidden.liquid)
+      {%- endcomment -%}
+      {%- liquid
+        assign hidden_results = 0
+        assign hidden_result_ids = '|'
+
+        for result in search.results
+          if result.object_type == 'product'
+            capture result_hidden
+              render 'corvo-hidden', rug: result
+            endcapture
+
+            if result_hidden != blank
+              assign hidden_results = hidden_results | plus: 1
+              assign hidden_result_ids = hidden_result_ids | append: result.id | append: '|'
+            endif
+          endif
+        endfor
+
+        assign shown_results_count = search.results_count | minus: hidden_results
+      -%}
+
       <div class="section-spacing section-spacing--tight color-scheme color-scheme--{{ section.settings.color_scheme.id }}">
         <div class="container">
           <div class="section-stack">
             <div class="section-header justify-self-center text-center">
               <div class="v-stack gap-4">
                 <h1 class="h2">{{ 'search.general.title' | t }}</h1>
-                <p>{{ 'search.results_count_for_terms' | t: count: search.results_count, terms: search.terms }}</p>
+                <p>{{ 'search.results_count_for_terms' | t: count: shown_results_count, terms: search.terms }}</p>
               </div>
             </div>
 
@@ -95,7 +118,9 @@
                 {%- assign article_results = search.results | where: 'object_type', 'article' -%}
                 {%- assign page_results = search.results | where: 'object_type', 'page' -%}
 
-                {%- if product_results.size > 0 or active_values_count > 0 -%}
+                {%- assign shown_product_results = product_results.size | minus: hidden_results -%}
+
+                {%- if shown_product_results > 0 or active_values_count > 0 -%}
                   <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.products' | t }}</button>
 
                   <div class="main-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden' %}>
@@ -181,6 +206,12 @@
 
                             <product-list id="product-list-{{ section.id }}" class="product-list">
                               {%- for product in product_results -%}
+                                {%- assign result_needle = '|' | append: product.id | append: '|' -%}
+
+                                {%- if hidden_result_ids contains result_needle -%}
+                                  {%- continue -%}
+                                {%- endif -%}
+
                                 {%- render 'product-card', product: product, stacked: true, reveal: settings.stagger_products_apparition, position: forloop.index -%}
                               {%- endfor -%}
                             </product-list>

@@ -18,6 +18,27 @@
     {%- assign area_closed = area_closed | strip -%}
 
     {%- comment -%}
+    Corvo addition: a collection hidden on this theme ("Collections hidden on this theme", in the same settings) is
+    answered in the same way, and so is a rug hidden with it. The rug of the page is checked itself, whatever its
+    address (snippets/corvo-hidden.liquid).
+    {%- endcomment -%}
+    {%- if area_closed == blank and request.page_type == 'product' -%}
+      {%- capture page_rug_hidden -%}{%- render 'corvo-hidden', rug: product -%}{%- endcapture -%}
+
+      {%- if page_rug_hidden != blank -%}
+        {%- assign area_closed = 'collection' -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if area_closed == blank and request.page_type == 'collection' -%}
+      {%- capture page_collection_hidden -%}{%- render 'corvo-hidden', col: collection -%}{%- endcapture -%}
+
+      {%- if page_collection_hidden != blank -%}
+        {%- assign area_closed = 'collection' -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- comment -%}
     Corvo addition: every page tells search engines and AI assistants what it is. A title always names Corvo, the list
     of all rugs is not called "Products", and a page without a description of its own gets a factual one. The page of
     a project of the Portfolio is titled by the name of the project.
@@ -25,6 +46,8 @@
     {%- liquid
       assign seo_title = page_title
       assign seo_description = page_description
+      assign search_title_word = 'search.general.title' | t
+      assign hidden_collections_any = settings.hidden_collections | map: 'handle' | join: '|'
 
       # A page whose search title and description are written in the theme, with the shop's facts filled in
       assign seo_key = blank
@@ -50,6 +73,10 @@
         assign seo_title = 'portfolio.seo_title' | t: title: metaobject.title.value
       elsif request.page_type == 'metaobject' and metaobject.system.type == 'designer'
         assign seo_title = 'designers.seo_title' | t: name: metaobject.name.value
+      elsif request.page_type == 'search' and search.performed and hidden_collections_any != ''
+        # With collections hidden on this theme, the title does not carry Shopify's count of the results, which
+        # counts the rugs hidden with them
+        assign seo_title = search.terms | escape | prepend: ': ' | prepend: search_title_word
       endif
 
       if area_closed != blank
@@ -86,7 +113,14 @@
         elsif seo_key != blank
           assign seo_description = seo_key | append: '.description' | t
         elsif request.page_type == 'collection' and collection.handle == 'all'
-          assign seo_description = 'general.corvo.all_rugs_description' | t: count: collection.products_count
+          # The rugs hidden on this theme are not counted (snippets/corvo-hidden.liquid)
+          capture hidden_rug_count
+            render 'corvo-hidden', count: true
+          endcapture
+
+          assign shown_rug_count = hidden_rug_count | strip | plus: 0
+          assign shown_rug_count = collection.products_count | minus: shown_rug_count
+          assign seo_description = 'general.corvo.all_rugs_description' | t: count: shown_rug_count
         elsif request.page_type == 'collection' and collection.description != blank
           assign seo_description = collection.description | strip_html | strip_newlines | truncate: 160
         elsif request.page_type == 'page' and page.content != blank

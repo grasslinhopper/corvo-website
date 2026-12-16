@@ -26,6 +26,15 @@ Supported variables
 
   for card_rug in designer.rugs.value
     if card_rug.id != blank
+      # A rug hidden on this theme is not counted, and its picture is not used (snippets/corvo-hidden.liquid)
+      capture card_rug_hidden
+        render 'corvo-hidden', rug: card_rug
+      endcapture
+
+      if card_rug_hidden != blank
+        continue
+      endif
+
       assign card_rugs = card_rugs | plus: 1
 
       if card_image == blank and card_rug.featured_media != blank

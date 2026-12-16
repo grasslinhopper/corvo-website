@@ -92,20 +92,44 @@ this one adds what it is made of and how, under the same "@id", so that readers 
 
 {%- comment -%}Corvo addition: the rugs of a collection page, as a list{%- endcomment -%}
 {%- if request.page_type == 'collection' and collection.products.size > 0 -%}
+  {%- comment -%}A rug hidden on this theme is not in the list, and is not counted (snippets/corvo-hidden.liquid){%- endcomment -%}
+  {%- liquid
+    assign list_position = 0
+
+    capture list_hidden_count
+      render 'corvo-hidden', count: true
+    endcapture
+
+    assign list_total = collection.products_count
+
+    if collection.handle == 'all'
+      assign list_hidden_count = list_hidden_count | strip | plus: 0
+      assign list_total = list_total | minus: list_hidden_count
+    endif
+  -%}
+
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
       "name": {{ collection.title | json }},
-      "numberOfItems": {{ collection.products_count }},
+      "numberOfItems": {{ list_total }},
       "itemListElement": [
         {%- for list_product in collection.products limit: 50 -%}
+          {%- capture list_product_hidden -%}{%- render 'corvo-hidden', rug: list_product -%}{%- endcapture -%}
+
+          {%- if list_product_hidden != blank -%}
+            {%- continue -%}
+          {%- endif -%}
+
+          {%- assign list_position = list_position | plus: 1 -%}
+          {%- if list_position > 1 -%},{%- endif -%}
           {
             "@type": "ListItem",
-            "position": {{ forloop.index }},
+            "position": {{ list_position }},
             "name": {{ list_product.title | json }},
             "url": {{ shop.url | append: list_product.url | json }}
-          }{%- unless forloop.last -%},{%- endunless -%}
+          }
         {%- endfor -%}
       ]
     }

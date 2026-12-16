@@ -65,8 +65,20 @@
 
     assign rugs_count = 0
 
+    # A rug hidden on this theme is not shown (snippets/corvo-hidden.liquid). The hidden rugs, written "|id|id|"
+    assign hidden_rugs = '|'
+
     for rug in rugs
       if rug.title != blank
+        capture rug_hidden
+          render 'corvo-hidden', rug: rug
+        endcapture
+
+        if rug_hidden != blank
+          assign hidden_rugs = hidden_rugs | append: rug.id | append: '|'
+          continue
+        endif
+
         assign rugs_count = rugs_count | plus: 1
       endif
     endfor
@@ -149,6 +161,12 @@
                   {%- assign is_first_rug = true -%}
 
                   {%- for rug in rugs -%}
+                    {%- assign rug_needle = '|' | append: rug.id | append: '|' -%}
+
+                    {%- if hidden_rugs contains rug_needle -%}
+                      {%- continue -%}
+                    {%- endif -%}
+
                     {%- if rug.title != blank -%}
                       {%- unless is_first_rug -%}, {% endunless -%}
                       <a href="{{ rug.url }}" class="link">{{ rug.title | escape }}</a>
@@ -223,6 +241,12 @@
 
             <ul class="project-rugs__list unstyled-list" role="list">
               {%- for rug in rugs -%}
+                {%- assign rug_needle = '|' | append: rug.id | append: '|' -%}
+
+                {%- if hidden_rugs contains rug_needle -%}
+                  {%- continue -%}
+                {%- endif -%}
+
                 {%- if rug.title != blank -%}
                   {%- liquid
                     assign rug_image = rug.featured_media
@@ -312,6 +336,12 @@
           "mentions": [
             {%- assign is_first_rug = true -%}
             {%- for rug in rugs -%}
+              {%- assign rug_needle = '|' | append: rug.id | append: '|' -%}
+
+              {%- if hidden_rugs contains rug_needle -%}
+                {%- continue -%}
+              {%- endif -%}
+
               {%- if rug.title != blank -%}
                 {%- unless is_first_rug -%},{%- endunless -%}
                 { "@type": "Product", "name": {{ rug.title | json }}, "url": {{ shop.url | append: rug.url | json }} }

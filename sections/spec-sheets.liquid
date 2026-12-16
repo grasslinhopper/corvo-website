@@ -82,6 +82,15 @@
                   continue
                 endif
 
+                # A rug hidden on this theme has no sheet in the list (snippets/corvo-hidden.liquid)
+                capture rug_hidden
+                  render 'corvo-hidden', rug: rug
+                endcapture
+
+                if rug_hidden != blank
+                  continue
+                endif
+
                 assign material_names = rug.metafields.rug.materials.value | map: 'name' | map: 'value' | join: ', '
 
                 # A rug made in a choice of materials counts them: the list would read as a blend

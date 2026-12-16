@@ -36,8 +36,15 @@
 
   for link in linklists['collection-links'].links
     if link.type == 'collection_link' and product_collection_handles contains link.object.handle
-      assign rug_collection = link.object
-      break
+      # A collection hidden on this theme is not named (snippets/corvo-hidden.liquid)
+      capture link_hidden
+        render 'corvo-hidden', col: link.object
+      endcapture
+
+      if link_hidden == blank
+        assign rug_collection = link.object
+        break
+      endif
     endif
   endfor
 
@@ -93,6 +100,27 @@
     endfor
   endif
 -%}
+{%- comment -%}
+Corvo addition: a rug hidden on this theme has no sheet. Its address answers like a page that does not exist, as the
+page of the rug does (snippets/corvo-hidden.liquid, layout/theme.liquid).
+{%- endcomment -%}
+{%- capture sheet_rug_hidden -%}{%- render 'corvo-hidden', rug: product -%}{%- endcapture -%}
+{%- if sheet_rug_hidden != blank -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ '404.general.title' | t }} | {{ shop.name | escape }}</title>
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+
+  <body>
+    <h1>{{ '404.general.title' | t }}</h1>
+    <p>{{ '404.general.not_found_info' | t }}</p>
+  </body>
+</html>
+{%- else -%}
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
@@ -601,3 +629,4 @@
     </main>
   </body>
 </html>
+{%- endif -%}

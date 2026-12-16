@@ -229,10 +229,16 @@ Supported variables
       endcomment
 
       assign collection_count = 0
+      assign hidden_collection_handles = settings.hidden_collections | map: 'handle' | join: '|' | prepend: '|' | append: '|'
 
       for collection_link in linklists['collection-links'].links
         if collection_link.type == 'collection_link'
-          assign collection_count = collection_count | plus: 1
+          # A collection hidden on this theme is not counted (snippets/corvo-hidden.liquid)
+          assign collection_needle = collection_link.object.handle | prepend: '|' | append: '|'
+
+          unless hidden_collection_handles contains collection_needle
+            assign collection_count = collection_count | plus: 1
+          endunless
         endif
       endfor
 
@@ -250,7 +256,20 @@ Supported variables
       assign level_count = shop.metaobjects.craft_level.values | size
       assign materials_count = shop.metaobjects.rug_material.values | size
       assign design_count = shop.metaobjects.rug_design.values_count
-      assign filled = filled | replace: '[palette_count]', palette_count | replace: '[rug_count]', collections.all.products_count | replace: '[level_count]', level_count | replace: '[materials_count]', materials_count | replace: '[design_count]', design_count
+
+      # The rugs hidden on this theme are not counted (snippets/corvo-hidden.liquid)
+      assign rug_count = collections.all.products_count
+
+      if filled contains '[rug_count]'
+        capture hidden_rug_count
+          render 'corvo-hidden', count: true
+        endcapture
+
+        assign hidden_rug_count = hidden_rug_count | strip | plus: 0
+        assign rug_count = rug_count | minus: hidden_rug_count
+      endif
+
+      assign filled = filled | replace: '[palette_count]', palette_count | replace: '[rug_count]', rug_count | replace: '[level_count]', level_count | replace: '[materials_count]', materials_count | replace: '[design_count]', design_count
     endif
 
     comment
@@ -267,6 +286,15 @@ Supported variables
         assign rug_heights = rug.metafields.rug.pile_height.value
 
         if rug_heights == blank
+          continue
+        endif
+
+        # A rug hidden on this theme is not read (snippets/corvo-hidden.liquid)
+        capture rug_hidden
+          render 'corvo-hidden', rug: rug
+        endcapture
+
+        if rug_hidden != blank
           continue
         endif
 

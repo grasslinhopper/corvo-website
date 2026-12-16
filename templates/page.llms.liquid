@@ -42,7 +42,9 @@
 
 - [All rugs]({{ shop.url }}/collections/all): every design, with filters by collection, craft level, material, pile and colour.
 {% for link in linklists['collection-links'].links -%}
-{%- if link.type == 'collection_link' -%}
+{%- comment -%}A collection hidden on this theme is not listed (snippets/corvo-hidden.liquid){%- endcomment -%}
+{%- capture link_hidden -%}{%- render 'corvo-hidden', col: link.object -%}{%- endcapture -%}
+{%- if link.type == 'collection_link' and link_hidden == blank -%}
 - [{{ link.title }} collection]({{ shop.url }}{{ link.url }}){% if link.object.description != blank %}: {{ link.object.description | strip_html | strip_newlines | truncate: 160 }}{% endif %}
 {% endif -%}
 {%- endfor -%}
@@ -170,7 +172,12 @@ What adds to the price per m²:
       assign project_facts = project_facts | append: 'design by ' | append: project.designer.value | append: '|'
     endif
 
-    assign project_rugs = project.rugs.value | map: 'title' | join: ', '
+    # The rugs hidden on this theme are not named (snippets/corvo-hidden.liquid)
+    capture project_rugs
+      render 'corvo-hidden', titles: project.rugs.value
+    endcapture
+
+    assign project_rugs = project_rugs | strip
 
     if project_rugs != blank
       assign project_facts = project_facts | append: 'rugs: ' | append: project_rugs | append: '|'
@@ -229,7 +236,12 @@ Projects with Corvo rugs, from the Portfolio:
     assign llms_facts = llms_facts | append: 'working with Corvo since ' | append: llms_designer.since.value | append: '|'
   endif
 
-  assign llms_rugs = llms_designer.rugs.value | map: 'title' | join: ', '
+  # The rugs hidden on this theme are not named (snippets/corvo-hidden.liquid)
+  capture llms_rugs
+    render 'corvo-hidden', titles: llms_designer.rugs.value
+  endcapture
+
+  assign llms_rugs = llms_rugs | strip
 
   if llms_rugs != blank
     assign llms_facts = llms_facts | append: 'rugs: ' | append: llms_rugs | append: '|'
@@ -297,6 +309,15 @@ Shapes sold online: rectangle{% if settings.rug_shape_round %}; round in any dia
   endif
 
   if rug.metafields.rug.craft_level.value == blank
+    continue
+  endif
+
+  # A rug hidden on this theme is not listed (snippets/corvo-hidden.liquid)
+  capture rug_hidden
+    render 'corvo-hidden', rug: rug
+  endcapture
+
+  if rug_hidden != blank
     continue
   endif
 

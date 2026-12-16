@@ -68,67 +68,84 @@
 
   {%- assign color_scheme_hash = section.settings.color_scheme.settings.background_gradient | default: section.settings.color_scheme.settings.background | md5 -%}
 
+  {%- comment -%}Corvo addition: the tiles are written first, so that a section left without a tile is not drawn{%- endcomment -%}
+  {%- assign shown_tiles = 0 -%}
+
+  {% capture collection_list %}
+    {%- for block in section.blocks -%}
+      {%- assign collection = block.settings.collection -%}
+      {%- assign collection_url = block.settings.button_link | default: collection.url -%}
+
+      {%- comment -%}
+      Corvo addition: a tile of a collection hidden on this theme is left out, and so is a tile that leads to an
+      area of the site that is switched off (snippets/corvo-hidden.liquid, snippets/corvo-area.liquid)
+      {%- endcomment -%}
+      {%- capture tile_hidden -%}{%- render 'corvo-hidden', col: collection -%}{%- endcapture -%}
+      {%- capture tile_off -%}{%- render 'corvo-area', url: collection_url -%}{%- endcapture -%}
+
+      {%- if tile_hidden != blank or tile_off != blank -%}
+        {%- continue -%}
+      {%- endif -%}
+
+      {%- assign shown_tiles = shown_tiles | plus: 1 -%}
+
+      {%- capture collection_card_info -%}
+        <div class="collection-card__content color-scheme color-scheme--{{ block.settings.color_scheme.id }} prose prose--tight {{ block.settings.content_position }}">
+          {%- if block.settings.subheading != blank -%}
+            <p class="h6">{{- block.settings.subheading -}}</p>
+          {%- endif -%}
+
+          {%- if block.settings.title != blank -%}
+            <p class="h3">{{- block.settings.title -}}</p>
+          {%- endif -%}
+
+          {%- if block.settings.button_text != blank -%}
+            {%- render 'button', type: 'button', content: block.settings.button_text, style: block.settings.button_style, focusable: false -%}
+          {%- endif -%}
+        </div>
+      {%- endcapture -%}
+
+      {%- capture collection_card_content -%}
+        <div class="content-over-media content-over-media--{{ section.settings.image_size }}" style="--content-over-media-overlay: {{ block.settings.overlay_color.rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }};">
+          {%- assign image = block.settings.image | default: collection.featured_image -%}
+          {%- capture sizes -%}(max-width: 699px) 100vw, {% if block.settings.expand_collection %}100vw{% else %}(max-width: 1149px) {{ 100 | divided_by: section.settings.collections_per_row_desktop | at_least: 50 }}vw, {{ 100 | divided_by: section.settings.collections_per_row_desktop }}vw{% endif %}{%- endcapture -%}
+
+          {%- if image != blank -%}
+            {{- image | image_url: width: image.width | image_tag: sizes: sizes, widths: '200,300,400,500,600,800,1000,1200,1400,1600,1800,2000,2200,2400', class: 'zoom-image group-hover:zoom', draggable: 'false' -}}
+          {%- else -%}
+            {%- capture collection_placeholder -%}{%- cycle 'collection-1', 'collection-2', 'collection-3' -%}{%- endcapture -%}
+            {{- collection_placeholder | placeholder_svg_tag: 'placeholder zoom-image group-hover:zoom' | replace: '<svg', '<svg preserveAspectRatio="xMinYMin slice"' -}}
+          {%- endif -%}
+
+          {%- unless section.settings.show_text_outside -%}
+            {{- collection_card_info -}}
+          {%- endunless -%}
+        </div>
+
+        {%- if section.settings.show_text_outside -%}
+          {{- collection_card_info -}}
+        {%- endif -%}
+      {%- endcapture -%}
+
+      {%- if collection_url != blank -%}
+        <a href="{{ collection_url }}" class="collection-card {% if block.settings.expand_collection %}grow{% endif %} {% unless stack_mobile_and_desktop %}shrink-0 snap-center{% endunless %} {% if shown_tiles == 1 %}is-selected{% endif %} group" {{ block.shopify_attributes }}>
+          {{- collection_card_content -}}
+        </a>
+      {%- else -%}
+        <div class="collection-card {% if block.settings.expand_collection %}grow{% endif %} {% unless stack_mobile_and_desktop %}shrink-0 snap-center{% endunless %} {% if shown_tiles == 1 %}is-selected{% endif %} group" {{ block.shopify_attributes }}>
+          {{- collection_card_content -}}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  {% endcapture %}
+
+  {%- if shown_tiles > 0 -%}
   <div class="{% unless remove_vertical_spacing %}section-spacing {% if reduce_vertical_spacing %}section-spacing--tight{% endif %}{% endunless %} color-scheme color-scheme--{{ section.settings.color_scheme.id }} color-scheme--bg-{{ color_scheme_hash }} {% if section.settings.separate_section_with_border %}bordered-section{% endif %}">
     <div class="{% if section.settings.space_items %}container{% endif %}">
       <div class="section-stack">
         {%- render 'section-header', subheading: section.settings.subheading, heading: section.settings.title, content: section.settings.content, text_alignment: 'center' -%}
 
-        {% capture collection_list %}
-          {%- for block in section.blocks -%}
-            {%- assign collection = block.settings.collection -%}
-            {%- assign collection_url = block.settings.button_link | default: collection.url -%}
-
-            {%- capture collection_card_info -%}
-              <div class="collection-card__content color-scheme color-scheme--{{ block.settings.color_scheme.id }} prose prose--tight {{ block.settings.content_position }}">
-                {%- if block.settings.subheading != blank -%}
-                  <p class="h6">{{- block.settings.subheading -}}</p>
-                {%- endif -%}
-
-                {%- if block.settings.title != blank -%}
-                  <p class="h3">{{- block.settings.title -}}</p>
-                {%- endif -%}
-
-                {%- if block.settings.button_text != blank -%}
-                  {%- render 'button', type: 'button', content: block.settings.button_text, style: block.settings.button_style, focusable: false -%}
-                {%- endif -%}
-              </div>
-            {%- endcapture -%}
-
-            {%- capture collection_card_content -%}
-              <div class="content-over-media content-over-media--{{ section.settings.image_size }}" style="--content-over-media-overlay: {{ block.settings.overlay_color.rgb }} / {{ block.settings.overlay_opacity | divided_by: 100.0 }};">
-                {%- assign image = block.settings.image | default: collection.featured_image -%}
-                {%- capture sizes -%}(max-width: 699px) 100vw, {% if block.settings.expand_collection %}100vw{% else %}(max-width: 1149px) {{ 100 | divided_by: section.settings.collections_per_row_desktop | at_least: 50 }}vw, {{ 100 | divided_by: section.settings.collections_per_row_desktop }}vw{% endif %}{%- endcapture -%}
-
-                {%- if image != blank -%}
-                  {{- image | image_url: width: image.width | image_tag: sizes: sizes, widths: '200,300,400,500,600,800,1000,1200,1400,1600,1800,2000,2200,2400', class: 'zoom-image group-hover:zoom', draggable: 'false' -}}
-                {%- else -%}
-                  {%- capture collection_placeholder -%}{%- cycle 'collection-1', 'collection-2', 'collection-3' -%}{%- endcapture -%}
-                  {{- collection_placeholder | placeholder_svg_tag: 'placeholder zoom-image group-hover:zoom' | replace: '<svg', '<svg preserveAspectRatio="xMinYMin slice"' -}}
-                {%- endif -%}
-
-                {%- unless section.settings.show_text_outside -%}
-                  {{- collection_card_info -}}
-                {%- endunless -%}
-              </div>
-
-              {%- if section.settings.show_text_outside -%}
-                {{- collection_card_info -}}
-              {%- endif -%}
-            {%- endcapture -%}
-
-            {%- if collection_url != blank -%}
-              <a href="{{ collection_url }}" class="collection-card {% if block.settings.expand_collection %}grow{% endif %} {% unless stack_mobile_and_desktop %}shrink-0 snap-center{% endunless %} {% if forloop.first %}is-selected{% endif %} group" {{ block.shopify_attributes }}>
-                {{- collection_card_content -}}
-              </a>
-            {%- else -%}
-              <div class="collection-card {% if block.settings.expand_collection %}grow{% endif %} {% unless stack_mobile_and_desktop %}shrink-0 snap-center{% endunless %} {% if forloop.first %}is-selected{% endif %} group" {{ block.shopify_attributes }}>
-                {{- collection_card_content -}}
-              </div>
-            {%- endif -%}
-          {%- endfor -%}
-        {% endcapture %}
-
-        {% if stack_mobile_and_desktop or section.blocks.size <= 1 %}
+        {% if stack_mobile_and_desktop or shown_tiles <= 1 %}
           <div class="collection-list wrap {% if section.settings.show_text_outside %}collection-list--text-outside{% endif %}">
             {{ collection_list }}
           </div>
@@ -164,6 +181,7 @@
       </div>
     </div>
   </div>
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}

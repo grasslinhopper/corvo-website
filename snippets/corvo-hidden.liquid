@@ -1,0 +1,137 @@
+{%- comment -%}
+----------------------------------------------------------------------------------------------------------------------
+CORVO HIDDEN (Corvo addition)
+----------------------------------------------------------------------------------------------------------------------
+
+Says whether a collection or a rug is hidden on this theme.
+
+A collection can be hidden on one theme and shown on another: it is chosen in the theme settings ("Corvo: areas of
+the site", "Collections hidden on this theme"). A hidden collection leaves the menus, the lists of collections, the
+filters and the search, and its page says that it is not available (layout/theme.liquid). With "Hide their rugs too"
+ticked, a rug that belongs to hidden collections only is hidden with them: it leaves every list of rugs and the
+search, and its page says that it is not available. A rug that also belongs to a collection that is shown stays,
+under that collection.
+
+Nothing is changed in Shopify: the collections and the rugs stay published, so another theme (a working copy, a
+preview) shows them as before. For the same reason Shopify's own lists, such as the sitemap, still name them.
+
+Prints "hidden" for a hidden collection or rug, and nothing otherwise. With "count", prints the number of hidden rugs.
+With "titles", prints the names of the rugs of a list that are shown, separated by commas.
+
+The variables are not called "collection" and "product": on the page of a collection or of a rug those names already
+hold the collection or the rug of the page, in every snippet.
+
+********************************************
+Supported variables
+********************************************
+
+* col: a collection to check
+* rug: a rug (a product) to check
+* count: true to print how many rugs are hidden. The first fifty rugs of each hidden collection are read: a list of
+         products is cut there unless it is paginated, and this snippet is used inside paginated lists.
+* titles: a list of rugs, such as the rugs of a designer or of a project, to print the names of those that are shown
+{%- endcomment -%}
+
+{%- liquid
+  assign hidden_out = ''
+  assign hidden_handles = settings.hidden_collections | map: 'handle' | join: '|'
+
+  if count
+    assign hidden_out = 0
+  endif
+
+  # Written "|handle|handle|", so that a handle is looked for whole
+  assign hidden_handles = hidden_handles | prepend: '|' | append: '|'
+
+  if titles != blank
+    assign hidden_names = ''
+
+    for hidden_item in titles
+      if hidden_item.id == blank
+        continue
+      endif
+
+      assign hidden_in_hidden = false
+      assign hidden_shown_elsewhere = false
+
+      if hidden_handles != '||' and settings.hidden_collections_rugs
+        for hidden_product_collection in hidden_item.collections
+          assign hidden_needle = hidden_product_collection.handle | prepend: '|' | append: '|'
+
+          if hidden_handles contains hidden_needle
+            assign hidden_in_hidden = true
+          else
+            assign hidden_shown_elsewhere = true
+            break
+          endif
+        endfor
+      endif
+
+      if hidden_in_hidden and hidden_shown_elsewhere == false
+        continue
+      endif
+
+      assign hidden_names = hidden_names | append: hidden_item.title | append: '¦'
+    endfor
+
+    assign hidden_out = hidden_names | split: '¦' | join: ', '
+  elsif hidden_handles != '||'
+    if count
+      if settings.hidden_collections_rugs
+        assign hidden_seen = '|'
+
+        for hidden_collection in settings.hidden_collections
+          for hidden_product in hidden_collection.products
+            assign hidden_needle = hidden_product.handle | prepend: '|' | append: '|'
+
+            if hidden_seen contains hidden_needle
+              continue
+            endif
+
+            assign hidden_seen = hidden_seen | append: hidden_product.handle | append: '|'
+            assign hidden_shown_elsewhere = false
+
+            for hidden_product_collection in hidden_product.collections
+              assign hidden_needle = hidden_product_collection.handle | prepend: '|' | append: '|'
+
+              unless hidden_handles contains hidden_needle
+                assign hidden_shown_elsewhere = true
+                break
+              endunless
+            endfor
+
+            if hidden_shown_elsewhere == false
+              assign hidden_out = hidden_out | plus: 1
+            endif
+          endfor
+        endfor
+      endif
+    elsif col != blank
+      assign hidden_needle = col.handle | prepend: '|' | append: '|'
+
+      if hidden_handles contains hidden_needle
+        assign hidden_out = 'hidden'
+      endif
+    elsif rug != blank and settings.hidden_collections_rugs
+      assign hidden_in_hidden = false
+      assign hidden_shown_elsewhere = false
+
+      for hidden_product_collection in rug.collections
+        assign hidden_needle = hidden_product_collection.handle | prepend: '|' | append: '|'
+
+        if hidden_handles contains hidden_needle
+          assign hidden_in_hidden = true
+        else
+          assign hidden_shown_elsewhere = true
+          break
+        endif
+      endfor
+
+      if hidden_in_hidden and hidden_shown_elsewhere == false
+        assign hidden_out = 'hidden'
+      endif
+    endif
+  endif
+
+  echo hidden_out
+-%}

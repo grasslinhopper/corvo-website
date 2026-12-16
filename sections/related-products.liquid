@@ -1,5 +1,18 @@
 <product-recommendations class="block" product="{{ product.id }}" limit="{{ section.settings.recommendations_count }}" intent="related">
-  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+  {%- comment -%}Corvo addition: a rug hidden on this theme is not recommended (snippets/corvo-hidden.liquid){%- endcomment -%}
+  {%- assign shown_recommendations = 0 -%}
+
+  {%- if recommendations.performed -%}
+    {%- for recommended in recommendations.products -%}
+      {%- capture recommended_hidden -%}{%- render 'corvo-hidden', rug: recommended -%}{%- endcapture -%}
+
+      {%- if recommended_hidden == blank -%}
+        {%- assign shown_recommendations = shown_recommendations | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- if recommendations.performed and shown_recommendations > 0 -%}
     <style>
       #shopify-section-{{ section.id }} {
         --product-list-items-per-row: {{ section.settings.products_per_row_mobile | times: 1 }};
@@ -22,8 +35,12 @@
           {%- render 'section-header', subheading: section.settings.subheading, heading: section.settings.title, content: section.settings.content -%}
 
           {%- capture product_list -%}
-            {%- for product in recommendations.products -%}
-              {%- render 'product-card', product: product, reveal: settings.stagger_products_apparition, position: forloop.index, hide_product_information: section.settings.hide_product_information -%}
+            {%- for recommended in recommendations.products -%}
+              {%- capture recommended_hidden -%}{%- render 'corvo-hidden', rug: recommended -%}{%- endcapture -%}
+
+              {%- if recommended_hidden == blank -%}
+                {%- render 'product-card', product: recommended, reveal: settings.stagger_products_apparition, position: forloop.index, hide_product_information: section.settings.hide_product_information -%}
+              {%- endif -%}
             {%- endfor -%}
           {%- endcapture -%}
 

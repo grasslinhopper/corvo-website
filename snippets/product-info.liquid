@@ -234,8 +234,15 @@ Supported variables
 
               for link in block.settings.collection_menu.links
                 if link.type == 'collection_link' and product_collection_handles contains link.object.handle
-                  assign rug_collection = link.object
-                  break
+                  # A collection hidden on this theme is not named (snippets/corvo-hidden.liquid)
+                  capture link_hidden
+                    render 'corvo-hidden', col: link.object
+                  endcapture
+
+                  if link_hidden == blank
+                    assign rug_collection = link.object
+                    break
+                  endif
                 endif
               endfor
             -%}

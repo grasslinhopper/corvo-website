@@ -35,6 +35,10 @@
   if show_filters and section.settings.filter_layout == 'sidebar'
     assign use_sidebar = true
   endif
+
+  # The collections hidden on this theme, written "|handle|handle|": a rug is not named after one of them, and a rug
+  # that belongs to them only is left out of the list (snippets/corvo-hidden.liquid)
+  assign hidden_collection_handles = settings.hidden_collections | map: 'handle' | join: '|' | prepend: '|' | append: '|'
 -%}
 
 <style>
@@ -136,6 +140,15 @@
                   assign product = replacement
                 endif
 
+                # A rug hidden on this theme is not listed
+                capture rug_hidden
+                  render 'corvo-hidden', rug: product
+                endcapture
+
+                if rug_hidden != blank
+                  continue
+                endif
+
                 assign shown_count = shown_count | plus: 1
                 assign level_number = product.metafields.rug.craft_level.value.number.value | default: 0
                 assign materials = product.metafields.rug.materials.value
@@ -144,10 +157,14 @@
 
                 assign product_collection_handle = ''
                 for product_collection in product.collections
-                  unless product_collection.handle == 'all' or product_collection.handle == 'frontpage'
-                    assign product_collection_handle = product_collection.handle
-                    break
-                  endunless
+                  assign collection_needle = product_collection.handle | prepend: '|' | append: '|'
+
+                  if product_collection.handle == 'all' or product_collection.handle == 'frontpage' or hidden_collection_handles contains collection_needle
+                    continue
+                  endif
+
+                  assign product_collection_handle = product_collection.handle
+                  break
                 endfor
 
                 assign material_handles = ''
@@ -418,14 +435,27 @@
                         assign product = replacement
                       endif
 
+                      # A rug hidden on this theme is not listed
+                      capture rug_hidden
+                        render 'corvo-hidden', rug: product
+                      endcapture
+
+                      if rug_hidden != blank
+                        continue
+                      endif
+
                       assign meta = ''
 
                       if section.settings.show_card_meta and collection.handle == 'all'
                         for product_collection in product.collections
-                          unless product_collection.handle == 'all' or product_collection.handle == 'frontpage'
-                            assign meta = product_collection.title
-                            break
-                          endunless
+                          assign collection_needle = product_collection.handle | prepend: '|' | append: '|'
+
+                          if product_collection.handle == 'all' or product_collection.handle == 'frontpage' or hidden_collection_handles contains collection_needle
+                            continue
+                          endif
+
+                          assign meta = product_collection.title
+                          break
                         endfor
                       endif
                     -%}

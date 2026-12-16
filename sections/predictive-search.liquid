@@ -16,11 +16,77 @@ Nothing
 {%- endcomment -%}
 
 {%- if predictive_search.performed -%}
-  {%- assign results_count = 0 -%}
+  {%- comment -%}
+  Corvo addition: a collection hidden on this theme and the rugs hidden with it are not among the results, and a
+  suggestion that names one of them is not made (snippets/corvo-hidden.liquid). The results are counted without them.
+  {%- endcomment -%}
+  {%- liquid
+    assign shown_products = 0
+    assign shown_collections = 0
+    assign shown_queries = 0
 
-  {%- for resource in predictive_search.resources -%}
-    {%- assign results_count = results_count | plus: resource.last.size -%}
-  {%- endfor -%}
+    for result_product in predictive_search.resources.products
+      capture result_hidden
+        render 'corvo-hidden', rug: result_product
+      endcapture
+
+      if result_hidden == blank
+        assign shown_products = shown_products | plus: 1
+      endif
+    endfor
+
+    for result_collection in predictive_search.resources.collections
+      capture result_hidden
+        render 'corvo-hidden', col: result_collection
+      endcapture
+
+      if result_hidden == blank
+        assign shown_collections = shown_collections | plus: 1
+      endif
+    endfor
+
+    # The names of the hidden collections and of the rugs hidden with them, in small letters
+    assign hidden_names = ''
+
+    for hidden_collection in settings.hidden_collections
+      assign hidden_names = hidden_names | append: hidden_collection.title | append: '¦'
+
+      for hidden_product in hidden_collection.products
+        capture result_hidden
+          render 'corvo-hidden', rug: hidden_product
+        endcapture
+
+        if result_hidden != blank
+          assign hidden_names = hidden_names | append: hidden_product.title | append: '¦'
+        endif
+      endfor
+    endfor
+
+    assign hidden_names = hidden_names | downcase | split: '¦'
+
+    # The suggestions that name one of them, by their place in the list: "|0|3|"
+    assign hidden_queries = '|'
+
+    for result_query in predictive_search.resources.queries
+      assign query_text = result_query.text | downcase
+      assign query_hidden = false
+
+      for hidden_name in hidden_names
+        if hidden_name != blank and query_text contains hidden_name
+          assign query_hidden = true
+          break
+        endif
+      endfor
+
+      if query_hidden
+        assign hidden_queries = hidden_queries | append: forloop.index0 | append: '|'
+      else
+        assign shown_queries = shown_queries | plus: 1
+      endif
+    endfor
+
+    assign results_count = shown_products | plus: shown_collections | plus: shown_queries | plus: predictive_search.resources.articles.size | plus: predictive_search.resources.pages.size
+  -%}
 
   {%- comment -%}Corvo addition: the designers whose name, studio, place or rugs hold the words searched (snippets/designer-search.liquid){%- endcomment -%}
   {%- capture designer_results -%}
@@ -32,14 +98,20 @@ Nothing
   {%- endif -%}
 
   {%- if results_count > 0 -%}
-    <div class="predictive-search__results {% if predictive_search.resources.queries.size > 0 %}predictive-search__results--with-suggestions{% endif %}">
-      {%- if predictive_search.resources.queries.size > 0 -%}
+    <div class="predictive-search__results {% if shown_queries > 0 %}predictive-search__results--with-suggestions{% endif %}">
+      {%- if shown_queries > 0 -%}
         <div class="predictive-search__resource-item">
           <div class="v-stack gap-6 sm:gap-8">
             <p class="predictive-search__category h6 text-subdued">{{ 'search.general.suggestions' | t }}</p>
 
             <div class="predictive-search__suggestions scroll-area bleed md:unbleed">
-              {%- render 'predictive-search-result-item' for predictive_search.resources.queries as query, type: 'query' -%}
+              {%- for result_query in predictive_search.resources.queries -%}
+                {%- assign query_place = '|' | append: forloop.index0 | append: '|' -%}
+
+                {%- unless hidden_queries contains query_place -%}
+                  {%- render 'predictive-search-result-item', query: result_query, type: 'query' -%}
+                {%- endunless -%}
+              {%- endfor -%}
             </div>
           </div>
         </div>
@@ -60,21 +132,32 @@ Nothing
           <slot part="tab-panels" name="content"></slot>
         </template>
 
-        {%- if predictive_search.resources.products.size > 0 -%}
+        {%- if shown_products > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.products' | t }}</button>
 
           <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
-            {%- if predictive_search.resources.queries.size > 0 -%}
+            {%- if shown_queries > 0 -%}
               {%- assign products_count = 4 -%}
             {%- else -%}
               {%- assign products_count = 5 -%}
             {%- endif -%}
 
-            {%- assign product_results = predictive_search.resources.products | slice: 0, products_count -%}
+            {%- assign products_drawn = 0 -%}
 
             <div class="v-stack gap-8 sm:gap-12">
               <div class="predictive-search__products" style="--product-list-items-per-row: {{ products_count }}">
-                {%- render 'predictive-search-result-item' for product_results as product, type: 'product' -%}
+                {%- for result_product in predictive_search.resources.products -%}
+                  {%- if products_drawn >= products_count -%}
+                    {%- break -%}
+                  {%- endif -%}
+
+                  {%- capture result_hidden -%}{%- render 'corvo-hidden', rug: result_product -%}{%- endcapture -%}
+
+                  {%- if result_hidden == blank -%}
+                    {%- assign products_drawn = products_drawn | plus: 1 -%}
+                    {%- render 'predictive-search-result-item', product: result_product, type: 'product' -%}
+                  {%- endif -%}
+                {%- endfor -%}
               </div>
 
               <div class="justify-self-start sm:justify-self-center">
@@ -95,20 +178,31 @@ Nothing
           </div>
         {%- endif -%}
 
-        {%- if predictive_search.resources.collections.size > 0 -%}
+        {%- if shown_collections > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.collections' | t }}</button>
 
           <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
-            {%- if predictive_search.resources.queries.size > 0 -%}
+            {%- if shown_queries > 0 -%}
               {%- assign collections_count = 4 -%}
             {%- else -%}
               {%- assign collections_count = 5 -%}
             {%- endif -%}
 
-            {%- assign collection_results = predictive_search.resources.collections | slice: 0, collections_count -%}
+            {%- assign collections_drawn = 0 -%}
 
             <div class="predictive-search__collections" style="--collection-list-items-per-row: {{ collections_count }}">
-              {%- render 'predictive-search-result-item' for collection_results as collection, type: 'collection' -%}
+              {%- for result_collection in predictive_search.resources.collections -%}
+                {%- if collections_drawn >= collections_count -%}
+                  {%- break -%}
+                {%- endif -%}
+
+                {%- capture result_hidden -%}{%- render 'corvo-hidden', col: result_collection -%}{%- endcapture -%}
+
+                {%- if result_hidden == blank -%}
+                  {%- assign collections_drawn = collections_drawn | plus: 1 -%}
+                  {%- render 'predictive-search-result-item', collection: result_collection, type: 'collection' -%}
+                {%- endif -%}
+              {%- endfor -%}
             </div>
           </div>
         {%- endif -%}
@@ -117,7 +211,7 @@ Nothing
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.posts' | t }}</button>
 
           <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
-            {%- if predictive_search.resources.queries.size > 0 -%}
+            {%- if shown_queries > 0 -%}
               {%- assign articles_count = 3 -%}
             {%- else -%}
               {%- assign articles_count = 4 -%}
@@ -167,16 +261,38 @@ Nothing
         {%- assign article_results = search.results | where: 'object_type', 'article' -%}
         {%- assign page_results = search.results | where: 'object_type', 'page' -%}
 
-        {%- if product_results.size > 0 -%}
+        {%- comment -%}Corvo addition: a rug hidden on this theme is not among the results (snippets/corvo-hidden.liquid){%- endcomment -%}
+        {%- assign shown_products = 0 -%}
+
+        {%- for result_product in product_results -%}
+          {%- capture result_hidden -%}{%- render 'corvo-hidden', rug: result_product -%}{%- endcapture -%}
+
+          {%- if result_hidden == blank -%}
+            {%- assign shown_products = shown_products | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if shown_products > 0 -%}
           <button type="button" class="h6" role="tab" slot="title">{{ 'search.general.products' | t }}</button>
 
           <div class="predictive-search__resource-item" role="tabpanel" slot="content" {% cycle 'result_tab': '', 'hidden', 'hidden', 'hidden', 'hidden' %}>
             {%- assign products_count = 5 -%}
-            {%- assign product_results = product_results | slice: 0, products_count -%}
+            {%- assign products_drawn = 0 -%}
 
             <div class="v-stack gap-8 sm:gap-12">
               <div class="predictive-search__products" style="--product-list-items-per-row: {{ products_count }}">
-                {%- render 'predictive-search-result-item' for product_results as product, type: 'product' -%}
+                {%- for result_product in product_results -%}
+                  {%- if products_drawn >= products_count -%}
+                    {%- break -%}
+                  {%- endif -%}
+
+                  {%- capture result_hidden -%}{%- render 'corvo-hidden', rug: result_product -%}{%- endcapture -%}
+
+                  {%- if result_hidden == blank -%}
+                    {%- assign products_drawn = products_drawn | plus: 1 -%}
+                    {%- render 'predictive-search-result-item', product: result_product, type: 'product' -%}
+                  {%- endif -%}
+                {%- endfor -%}
               </div>
 
               <div class="justify-self-start sm:justify-self-center">

@@ -46,8 +46,20 @@
     assign rugs = designer.rugs.value
     assign rugs_count = 0
 
+    # A rug hidden on this theme is not shown (snippets/corvo-hidden.liquid). The hidden rugs, written "|id|id|"
+    assign hidden_rugs = '|'
+
     for rug in rugs
       if rug.id != blank
+        capture rug_hidden
+          render 'corvo-hidden', rug: rug
+        endcapture
+
+        if rug_hidden != blank
+          assign hidden_rugs = hidden_rugs | append: rug.id | append: '|'
+          continue
+        endif
+
         assign rugs_count = rugs_count | plus: 1
       endif
     endfor
@@ -103,11 +115,18 @@
                   <div>
                     <dt class="text-sm text-subdued">{{ 'designers.rugs' | t }}</dt>
                     <dd>
+                      {%- assign is_first_rug = true -%}
+
                       {%- for rug in rugs -%}
-                        {%- if rug.id != blank -%}
-                          <a href="{{ rug.url }}" class="link">{{ rug.title | escape }}</a>
-                          {%- unless forloop.last -%}, {% endunless -%}
+                        {%- assign rug_needle = '|' | append: rug.id | append: '|' -%}
+
+                        {%- if rug.id == blank or hidden_rugs contains rug_needle -%}
+                          {%- continue -%}
                         {%- endif -%}
+
+                        {%- unless is_first_rug -%}, {% endunless -%}
+                        <a href="{{ rug.url }}" class="link">{{ rug.title | escape }}</a>
+                        {%- assign is_first_rug = false -%}
                       {%- endfor -%}
                     </dd>
                   </div>
@@ -154,10 +173,14 @@
 
             <ul class="cshow__grid" role="list" style="--cshow-cols: {{ rugs_count | at_most: 4 }};">
               {%- for rug in rugs -%}
+                {%- assign rug_needle = '|' | append: rug.id | append: '|' -%}
+
                 {%- if rug.id != blank -%}
-                  <li class="cshow__item">
-                    {%- render 'product-card', product: rug, position: forloop.index, show_badges: false -%}
-                  </li>
+                  {%- unless hidden_rugs contains rug_needle -%}
+                    <li class="cshow__item">
+                      {%- render 'product-card', product: rug, position: forloop.index, show_badges: false -%}
+                    </li>
+                  {%- endunless -%}
                 {%- endif -%}
               {%- endfor -%}
             </ul>
@@ -208,11 +231,15 @@
             "itemListElement": [
               {%- assign rug_position = 0 -%}
               {%- for rug in rugs -%}
-                {%- if rug.id != blank -%}
-                  {%- assign rug_position = rug_position | plus: 1 -%}
-                  {%- if rug_position > 1 -%},{%- endif -%}
-                  { "@type": "ListItem", "position": {{ rug_position }}, "name": {{ rug.title | json }}, "url": {{ shop.url | append: rug.url | json }} }
+                {%- assign rug_needle = '|' | append: rug.id | append: '|' -%}
+
+                {%- if rug.id == blank or hidden_rugs contains rug_needle -%}
+                  {%- continue -%}
                 {%- endif -%}
+
+                {%- assign rug_position = rug_position | plus: 1 -%}
+                {%- if rug_position > 1 -%},{%- endif -%}
+                { "@type": "ListItem", "position": {{ rug_position }}, "name": {{ rug.title | json }}, "url": {{ shop.url | append: rug.url | json }} }
               {%- endfor -%}
             ]
           }

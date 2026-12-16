@@ -10,8 +10,12 @@ page of each project) and Tailor your rug (with the TAILOR-MADE rug). While an a
 to it: its links leave the menus, its buttons give way to the contact button of the settings, its sections are not
 drawn, and its own pages say that they are not available (layout/theme.liquid).
 
+The same goes for a collection hidden on this theme ("Collections hidden on this theme", in the same settings) and
+for the rugs hidden with it: nothing leads to them, and their pages say that they are not available. Which they are
+is decided by snippets/corvo-hidden.liquid.
+
 Prints the name of the area ("designers", "projects" or "tailor") when the address belongs to an area that is off,
-and nothing otherwise.
+"collection" when it is the address of a hidden collection or of a hidden rug, and nothing otherwise.
 
 ********************************************
 Supported variables
@@ -40,6 +44,48 @@ Supported variables
     if settings.area_projects == false
       if area_url contains '/pages/portfolio' or area_url contains '/pages/projects'
         assign area_off = 'projects'
+      endif
+    endif
+
+    # A collection hidden on this theme: the address of the collection, or of a rug reached through it
+    assign area_hidden_handles = settings.hidden_collections | map: 'handle' | join: '|'
+
+    if area_off == '' and area_hidden_handles != ''
+      assign area_hidden_handles = area_hidden_handles | prepend: '|' | append: '|'
+
+      if area_url contains '/collections/'
+        assign area_handle = area_url | split: '/collections/' | last | split: '/' | first | split: '?' | first | split: '#' | first
+        assign area_needle = area_handle | prepend: '|' | append: '|'
+
+        if area_hidden_handles contains area_needle
+          assign area_off = 'collection'
+        endif
+      endif
+
+      # A rug hidden with its collection. The rugs of the hidden collections are read, up to fifty of each: a rug
+      # cannot be read by its address alone more than twenty times on one page
+      if area_off == '' and area_url contains '/products/'
+        assign area_handle = area_url | split: '/products/' | last | split: '/' | first | split: '?' | first | split: '#' | first
+
+        for area_hidden_collection in settings.hidden_collections
+          for area_hidden_product in area_hidden_collection.products
+            if area_hidden_product.handle == area_handle
+              capture area_rug_hidden
+                render 'corvo-hidden', rug: area_hidden_product
+              endcapture
+
+              if area_rug_hidden != blank
+                assign area_off = 'collection'
+              endif
+
+              break
+            endif
+          endfor
+
+          if area_off != ''
+            break
+          endif
+        endfor
       endif
     endif
   endif

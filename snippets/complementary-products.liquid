@@ -36,8 +36,13 @@ Supported variables
       {%- endif -%}
 
       {%- capture complementary_products -%}
-        {%- for product in recommendations.products -%}
-          {%- render 'product-card-horizontal', product: product, show_quick_buy: block.settings.show_quick_buy -%}
+        {%- for recommended in recommendations.products -%}
+          {%- comment -%}Corvo addition: a rug hidden on this theme is not recommended (snippets/corvo-hidden.liquid){%- endcomment -%}
+          {%- capture recommended_hidden -%}{%- render 'corvo-hidden', rug: recommended -%}{%- endcapture -%}
+
+          {%- if recommended_hidden == blank -%}
+            {%- render 'product-card-horizontal', product: recommended, show_quick_buy: block.settings.show_quick_buy -%}
+          {%- endif -%}
         {%- endfor -%}
       {%- endcapture -%}
 
@@ -56,8 +61,12 @@ Supported variables
           {%- assign carousel_mobile_id = 'complementary-products-mobile-carousel-' | append: block.id -%}
 
           <scroll-carousel id="{{ carousel_mobile_id }}" class="complementary-products__product-list complementary-products__product-list--carousel bleed scroll-area snap-x">
-            {%- for product in recommendations.products -%}
-              {%- render 'product-card', product: product, show_quick_buy: block.settings.show_quick_buy, show_badges: false, show_vendor: false, show_rating: false, show_secondary_image: false, show_swatches: false -%}
+            {%- for recommended in recommendations.products -%}
+              {%- capture recommended_hidden -%}{%- render 'corvo-hidden', rug: recommended -%}{%- endcapture -%}
+
+              {%- if recommended_hidden == blank -%}
+                {%- render 'product-card', product: recommended, show_quick_buy: block.settings.show_quick_buy, show_badges: false, show_vendor: false, show_rating: false, show_secondary_image: false, show_swatches: false -%}
+              {%- endif -%}
             {%- endfor -%}
           </scroll-carousel>
 

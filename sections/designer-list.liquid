@@ -103,9 +103,12 @@
 
                   assign search_text = designer.name.value | append: ' ' | append: designer.studio.value | append: ' ' | append: designer.location.value
 
-                  for rug in designer.rugs.value
-                    assign search_text = search_text | append: ' ' | append: rug.title
-                  endfor
+                  # The names of the rugs shown on this theme (snippets/corvo-hidden.liquid)
+                  capture rug_names
+                    render 'corvo-hidden', titles: designer.rugs.value
+                  endcapture
+
+                  assign search_text = search_text | append: ' ' | append: rug_names
                 -%}
 
                 <li class="designers__item" data-designer-item data-search="{{ search_text | downcase | escape }}">

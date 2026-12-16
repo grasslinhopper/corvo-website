@@ -18,6 +18,15 @@
   endif
 
   assign title = section.settings.title | default: collection.title
+
+  # A collection hidden on this theme is not shown (snippets/corvo-hidden.liquid)
+  capture showcase_hidden
+    render 'corvo-hidden', col: collection
+  endcapture
+
+  if showcase_hidden != blank
+    assign collection = blank
+  endif
 -%}
 
 <style>
@@ -113,7 +122,11 @@
   </div>
 {%- elsif request.design_mode -%}
   <div class="container section-spacing text-center">
-    <p>Choose a collection to display.</p>
+    {%- if showcase_hidden != blank -%}
+      <p>This collection is hidden on this theme: see "Corvo: areas of the site" in the theme settings.</p>
+    {%- else -%}
+      <p>Choose a collection to display.</p>
+    {%- endif -%}
   </div>
 {%- endif -%}
 

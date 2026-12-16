@@ -29,6 +29,15 @@
       continue
     endif
 
+    # A rug hidden on this theme is not read (snippets/corvo-hidden.liquid)
+    capture rug_hidden
+      render 'corvo-hidden', rug: rug
+    endcapture
+
+    if rug_hidden != blank
+      continue
+    endif
+
     capture rug_size_lines
       render 'rug-sizes', product: rug
     endcapture

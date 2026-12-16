@@ -1153,6 +1153,26 @@
       },
       {
         "type": "header",
+        "content": "Collections hidden on this theme"
+      },
+      {
+        "type": "paragraph",
+        "content": "A collection chosen here is not shown on this theme: it leaves the menus, the lists of collections, the filters and the search, and its page says that it is not available. Nothing changes in Shopify, so every other theme still shows it."
+      },
+      {
+        "type": "collection_list",
+        "id": "hidden_collections",
+        "label": "Hidden collections"
+      },
+      {
+        "type": "checkbox",
+        "id": "hidden_collections_rugs",
+        "label": "Hide their rugs too",
+        "info": "On: a rug that belongs only to hidden collections is hidden with them, in every list, in the search and on its own page. Off: those rugs stay in All rugs and in the search, without the name of their collection.",
+        "default": true
+      },
+      {
+        "type": "header",
         "content": "Previews"
       },
       {

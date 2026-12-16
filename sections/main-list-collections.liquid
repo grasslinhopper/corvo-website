@@ -68,6 +68,10 @@ LIQUID
                   {%- continue -%}
                 {%- endif -%}
 
+                {%- comment -%}Corvo addition: a collection hidden on this theme is not listed (snippets/corvo-hidden.liquid){%- endcomment -%}
+                {%- capture listed_hidden -%}{%- render 'corvo-hidden', col: collection -%}{%- endcapture -%}
+                {%- if listed_hidden != blank -%}{%- continue -%}{%- endif -%}
+
                 <a href="{{ collection.url }}" class="collection-card group">
                   <div class="content-over-media content-over-media--{{ section.settings.image_size }}" style="--content-over-media-overlay: {{ section.settings.overlay_color.rgb }} / {{ section.settings.overlay_opacity | divided_by: 100.0 }};">
                     {%- capture sizes -%}(max-width: 699px) 100vw, (max-width: 1149px) {{ 100 | divided_by: section.settings.collections_per_row_desktop | at_least: 50 }}vw, {{ 100 | divided_by: section.settings.collections_per_row_desktop }}vw{%- endcapture -%}

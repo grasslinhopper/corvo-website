@@ -35,6 +35,16 @@
 
     capture rug_materials
       for rug in rugs
+        # A rug hidden on this theme counts for no material (snippets/corvo-hidden.liquid)
+        capture rug_hidden
+          render 'corvo-hidden', rug: rug
+        endcapture
+
+        if rug_hidden != blank
+          echo 'x§'
+          continue
+        endif
+
         echo '|'
 
         for rug_material in rug.metafields.rug.materials.value

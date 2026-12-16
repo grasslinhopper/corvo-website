@@ -15,6 +15,10 @@
   assign source = section.settings.collection | default: collections.all
   assign sample = all_products[section.settings.sample_handle]
 
+  # The collections hidden on this theme, written "|handle|handle|": they have no button here, and the rugs that
+  # belong to them only have no sample here (snippets/corvo-hidden.liquid)
+  assign hidden_collection_handles = settings.hidden_collections | map: 'handle' | join: '|' | prepend: '|' | append: '|'
+
   unless sample.available
     assign sample = nil
   endunless
@@ -70,6 +74,9 @@
 
             {%- for link in section.settings.collection_menu.links -%}
               {%- if link.type == 'collection_link' -%}
+                {%- assign collection_needle = link.object.handle | prepend: '|' | append: '|' -%}
+                {%- if hidden_collection_handles contains collection_needle -%}{%- continue -%}{%- endif -%}
+
                 <button type="button" class="rug-samples__filter" data-rug-samples-filter="{{ link.object.handle }}" aria-pressed="false">{{ link.title | escape }}</button>
               {%- endif -%}
             {%- endfor -%}
@@ -103,8 +110,23 @@
                 {%- continue -%}
               {%- endif -%}
 
+              {%- comment -%}A rug hidden on this theme has no sample here (snippets/corvo-hidden.liquid){%- endcomment -%}
+              {%- capture rug_hidden -%}{%- render 'corvo-hidden', rug: product -%}{%- endcapture -%}
+              {%- if rug_hidden != blank -%}{%- continue -%}{%- endif -%}
+
               {%- liquid
-                assign product_collection_handles = product.collections | map: 'handle'
+                # The collections of the rug that are shown on this theme
+                assign product_collection_handles = ''
+
+                for listed_collection in product.collections
+                  assign collection_needle = listed_collection.handle | prepend: '|' | append: '|'
+
+                  unless hidden_collection_handles contains collection_needle
+                    assign product_collection_handles = product_collection_handles | append: listed_collection.handle | append: ','
+                  endunless
+                endfor
+
+                assign product_collection_handles = product_collection_handles | split: ','
                 assign product_collection = nil
 
                 for link in section.settings.collection_menu.links

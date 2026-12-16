@@ -47,9 +47,12 @@ Supported variables
 
       assign search_text = search_designer.name.value | append: ' ' | append: search_designer.studio.value | append: ' ' | append: search_designer.location.value
 
-      for search_rug in search_designer.rugs.value
-        assign search_text = search_text | append: ' ' | append: search_rug.title
-      endfor
+      # The names of the rugs shown on this theme (snippets/corvo-hidden.liquid)
+      capture search_rug_names
+        render 'corvo-hidden', titles: search_designer.rugs.value
+      endcapture
+
+      assign search_text = search_text | append: ' ' | append: search_rug_names
 
       assign search_text = search_text | downcase
       assign search_match = true
